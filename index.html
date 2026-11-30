@@ -2215,7 +2215,9 @@ function PCPICK(k,seq){
     let i=P.i+PCWD(PCDAY(P.d),PCNOW()); if(i>=seq.length) i=seq.length-1; if(i<0) i=0;
     if(P.d!==tk||P.i!==i){ STATE.pace[k]={d:tk,i:i}; saveLocal(); }
     const miss=[]; for(let x=0;x<i;x++){ const c=seq[x]; if(!prog[c.u.id+'-'+c.l]) miss.push(c); }
-    return {i:i,miss:miss,total:seq.length};
+    /* PCSKIP 2026-11-30: 이미 끝낸 단계는 건너뛰어요 (채이 공부방과 같은 손질) */
+    let j=i; while(j<seq.length-1&&prog[seq[j].u.id+'-'+seq[j].l]) j++;
+    return {i:j,miss:miss,total:seq.length};
   }catch(e){ return null; }
 }
 /* 기준점 찍기: 과목 자료가 모두 올라온 뒤에 딱 한 번. 그 폰에 쌓인 진도를 그대로 읽어요 */
