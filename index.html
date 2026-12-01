@@ -10653,7 +10653,8 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
     return { t, mon, days, today, studied, full, streak, lessons, bySubj, subjDays, acc, tot, wk, dad, isSun: t.getDay() === 0, hasWk: !!(R.wk) };
   }
   /* 일요일 완성: 일요일 + 오늘의 학습 다 끝냄(보물 상자 기록) + (채이) 주말 누적 평가 */
-  function ready(W) { W = W || week(); if (!W.isSun) return false; const tr = (STATE.tr && STATE.tr.days) || {}; if (!tr[dkN(W.t)]) return false; return W.hasWk ? !!W.wk : true; }
+  /* REPFIX 2026-12-02: 보따리를 다 풀면 완성으로 봐요 (채이 공부방과 같은 코드) */
+  function ready(W) { W = W || week(); if (!W.isSun) return false; const tr = (STATE.tr && STATE.tr.days) || {}; return !!tr[dkN(W.t)]; }
   const wkId = W => dkP(W.mon);
 
   function html() { const W = week(), R = ready(W), nm = NAME(), pct = a => a[1] ? Math.round(a[0] / a[1] * 100) : 0, md = d => (d.getMonth() + 1) + '/' + d.getDate();
