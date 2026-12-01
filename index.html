@@ -12720,5 +12720,65 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
   } catch (e) {}
 })();
 </script>
+<!-- ===== 영어 목소리 알림 (2026-12-02) 시작 ===== -->
+<script>
+/* ===== ENVOICE 2026-12-02: 폰에 '영어 목소리'가 없으면 한국어 목소리가 영어를 읽어요 =====
+   그래서 "I read books."가 '아이 레드 북스'처럼, "She cleans her room."이 엉뚱하게 들려요.
+   예전에도 알림은 있었지만 15초짜리 띠가 한 번만 떠서 놓치기 쉬웠어요.
+   이제 영어 소리 단추가 있는 화면에서는 고칠 때까지 띠가 계속 보이고, 설치 방법도 접어서 담아요.
+   굵은 글씨(b)는 공부방의 '가려진 낱말' 기능이 집어 가므로 쓰지 않아요. */
+(function () {
+  if (typeof canSpeak === 'undefined' || !canSpeak) return;
+  var AND = /Android/i.test(navigator.userAgent), IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var E = function (t) { return '<i class="envb">' + t + '</i>'; };
+  function voices() { try { loadVoices(); } catch (e) {} try { return VOICES || []; } catch (e) { return []; } }
+  /* 목록이 아직 비어 있으면 '없다'고 단정하지 않아요 (안드로이드는 늦게 채워져요) */
+  function missing() { var V = voices(); if (!V.length) return false;
+    return !V.some(function (v) { return String(v.lang || '').replace('_', '-').toLowerCase().slice(0, 2) === 'en'; }); }
+  var HOW = AND
+    ? '📱 ' + E('설정') + ' → ' + E('일반') + '(또는 추가 설정) → ' + E('텍스트 음성 변환(TTS)') + ' → ' + E('Google 음성 인식 및 합성') + ' → ' + E('음성 데이터 설치') + ' → ' + E('English (United States)') + '를 받아요.'
+    : IOS ? '📱 ' + E('설정') + ' → ' + E('손쉬운 사용') + ' → ' + E('음성 콘텐츠') + ' → ' + E('음성') + ' → ' + E('영어') + '에서 목소리를 받아요.'
+    : '💻 기기 설정의 ' + E('음성(텍스트 음성 변환)') + '에서 ' + E('영어(미국)') + ' 목소리를 설치해요.';
+  var css = document.createElement('style');
+  css.textContent = '.envbar{margin:8px 0 10px;border:2px solid #E0A800;border-radius:14px;background:#FFF8E1;color:#5C4300;padding:0 12px}'
+    + '.envbar>summary{cursor:pointer;font-weight:800;line-height:1.55;padding:10px 0;list-style:none}'
+    + '.envbar>summary::-webkit-details-marker{display:none}'
+    + '.envbar>summary::after{content:" ▾";opacity:.6}.envbar[open]>summary::after{content:" ▴"}'
+    + '.envbar p{margin:0 0 10px;line-height:1.75;font-size:.93rem}'
+    + '.envbar .envb{font-style:normal;font-weight:800;color:#8A5A00}';
+  document.head.appendChild(css);
+  function bar() {
+    return '<details class="envbar"><summary>🔈 이 폰에는 영어 목소리가 없어요 · 눌러서 보기</summary>'
+      + '<p>지금은 한국어 목소리가 영어를 읽고 있어요. 그래서 I read books.가 “아이 레드 북스”처럼 들려요. 뜻을 익히는 데에는 괜찮지만, 따라 말하기에는 맞지 않아요.</p>'
+      + '<p>' + HOW + '</p>'
+      + '<p>설치한 뒤 이 쪽을 새로 고침하면 바로 영어 목소리로 읽어 줘요. 이 띠도 사라져요.</p></details>';
+  }
+  /* 영어를 소리 내어 읽는 화면인가요? (한글이 아닌 소리 단추가 있으면 영어 소리를 쓰는 중이에요) */
+  function needHere(app) {
+    var b = app.querySelectorAll('[data-say]');
+    for (var i = 0; i < b.length; i++) { var t = b[i].dataset.say || '';
+      if (/[A-Za-z]/.test(t) && !/[가-힣]/.test(t)) return true; }
+    return false;
+  }
+  function paint() {
+    try {
+      var app = document.getElementById('app'); if (!app) return;
+      var old = app.querySelector('.envbar');
+      if (!needHere(app) || !missing()) { if (old) old.remove(); return; }
+      if (old) return;
+      var first = app.firstElementChild; if (!first) return;
+      first.insertAdjacentHTML('beforebegin', bar());
+    } catch (e) {}
+  }
+  try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', function () { try { loadVoices(); } catch (e) {} paint(); }); } catch (e) {}
+  var qd = 0;
+  (function go() { var a = document.getElementById('app'); if (!a) return setTimeout(go, 300);
+    new MutationObserver(function () { if (qd) return; qd = 1; setTimeout(function () { qd = 0; paint(); }, 120); }).observe(a, { childList: true, subtree: true });
+    paint(); })();
+  [800, 2000, 4000].forEach(function (ms) { setTimeout(paint, ms); });
+  window.__envoice = { missing: missing, paint: paint };
+})();
+</script>
+<!-- ===== 영어 목소리 알림 (2026-12-02) 끝 ===== -->
 </body>
 </html>
