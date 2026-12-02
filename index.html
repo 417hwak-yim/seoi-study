@@ -2214,14 +2214,52 @@ function PCPICK(k,seq){
     STATE.pace=STATE.pace||{}; const P=STATE.pace[k]; if(!P||!seq.length) return null;
     let i=P.i+PCWD(PCDAY(P.d),PCNOW()); if(i>=seq.length) i=seq.length-1; if(i<0) i=0;
     if(P.d!==tk||P.i!==i){ STATE.pace[k]={d:tk,i:i}; saveLocal(); }
-    const miss=[]; for(let x=0;x<i;x++){ const c=seq[x]; if(!prog[c.u.id+'-'+c.l]) miss.push(c); }
+    /* MISSCAP 2026-12-02: 밀린 단계는 '최근 한 주 안에 지나간 것'만 세요.
+       진도를 코드 기준(PCFIX)으로 맞춘 뒤로는, 기록이 없는 폰에서 지나간 단계가 모두 밀린 것으로 잡혀
+       겁나는 숫자가 떴어요. 정작 따라잡을 수 있는 건 최근 것뿐이라 범위를 좁혔어요. */
+    const miss=[]; for(let x=Math.max(0,i-6);x<i;x++){ const c=seq[x]; if(!prog[c.u.id+'-'+c.l]) miss.push(c); }
     return {i:i,miss:miss,total:seq.length};
   }catch(e){ return null; }
 }
 /* 기준점 찍기: 과목 자료가 모두 올라온 뒤에 딱 한 번. 그 폰에 쌓인 진도를 그대로 읽어요 */
+/* ===== PCFIX 2026-12-02: 오늘 낼 단계를 '그 폰의 기록'이 아니라 '코드에 적힌 기준'으로 정해요 =====
+   예전에는 11월 30일에 그 폰에 쌓인 기록으로 출발점을 잡아서,
+   기록이 없는 폰(엄마 폰)에서 열면 1단원부터 세어 서이와 진도가 달랐어요.
+   이제 모든 폰이 아래 기준을 똑같이 읽으니, 어느 폰에서 열어도 같은 단계가 나와요.
+   · 단계를 번호가 아니라 '단원 이름표(id)와 몇 단계'로 적어요 (단원을 더해도 안 밀려요)
+   · 이름표를 못 찾으면 그 과목은 건드리지 않아요, 과목마다 따로 묶었어요
+   · 기준 날짜에서 오늘까지 날수를 세어 앞으로 가요 (며칠 뒤에 올려도 맞아요)
+   · 다시 맞추려면 d만 바꾸면 모든 폰이 한 번씩 새로 맞춰져요
+   숫자는 2026-12-02 서이 폰 '📊 진도 한눈에'의 남은 단계에서 거꾸로 계산했어요. */
+const PCFIX={ d:'2026-12-02', p:{
+  sg:['rev701-3','1'], mu:['rev801-3','0'], ar:['rev901-3','0'], rd:['rdn1-6','3'],
+  wd:['wd2-2','3'],    sch:['sch1-1','3'],  story:['st2-1','0'], hanja:['h8-dir-b','0'],
+  math:['m3-shape','s'], eng:['p1-vw','3'], ko:['kg1-8','0']
+}};
+function PCAPPLY(){
+  try{
+    if(typeof PCFIX==='undefined'||!PCFIX||!PCFIX.p) return;
+    if(STATE.paceFix===PCFIX.d) return;            /* 이 기준은 이미 맞춰 뒀어요 */
+    if(dkey(new Date())<PACEFROM) return;
+    STATE.pace=STATE.pace||{}; let put=0;
+    Object.keys(PCFIX.p).forEach(function(k){
+      try{
+        if(!SUBJ[k]) return;
+        const v=PCFIX.p[k], seq=PCSEQ(k); if(!seq.length) return;
+        const i=seq.findIndex(function(c){ return c.u.id===v[0]&&String(c.l)===String(v[1]); });
+        if(i<0) return;                             /* 이름표를 못 찾으면 건드리지 않아요 */
+        STATE.pace[k]={d:PCFIX.d,i:i}; put++;
+      }catch(e){}
+    });
+    if(!put) return;
+    STATE.paceFix=PCFIX.d; PCSEEDED=1; saveLocal();
+    try{ if(typeof route==='function'&&typeof VIEW!=='undefined'&&(VIEW==='start'||VIEW==='home')) route(VIEW); }catch(e){}
+  }catch(e){}
+}
 let PCSEEDED=0;
 function PCSEED(){
   try{
+    PCAPPLY();                       /* PCFIX: 코드에 적힌 기준을 먼저 맞춰요 */
     if(PCSEEDED) return; if(dkey(new Date())<PACEFROM) return;
     PCSEEDED=1; STATE.pace=STATE.pace||{}; let put=0;
     Object.keys(SUBJ).forEach(k=>{ if(k==='ch'||STATE.pace[k]) return;
@@ -12781,5 +12819,93 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
 })();
 </script>
 <!-- ===== 영어 목소리 알림 (2026-12-02) 끝 ===== -->
+<!-- ===== 소리가 안 날 때 알림 (2026-12-02) 시작 ===== -->
+<script>
+/* ===== SNDHELP 2026-12-02: 소리가 통째로 안 나면 앱이 먼저 알려 줘요 =====
+   안드로이드 크롬은 가끔 소리 장치가 멈춰서 말소리도 효과음도 전부 안 나와요.
+   크롬을 완전히 닫았다 다시 열면 돌아오는데, 아이는 그걸 알 수 없어서 그냥 조용한 채로 공부해요.
+   (11월 9일에도 같은 일이 있었고 크롬을 닫았다 열어서 돌아왔어요)
+
+   여기서 하는 일
+   · 소리 단추를 눌렀는데 2.5초가 지나도 말이 시작되지 않으면 '안 났다'고 세요
+   · 소리 장치가 가짜이거나 잠든 채로 깨어나지 않으면 '안 났다'고 세요
+   · 두 번 잇따라 그러면 띠를 띄워요 (한 번은 그냥 느린 걸 수 있어서 두 번부터예요)
+   · 소리가 한 번이라도 나면 세던 것을 지우고 띠도 사라져요
+
+   조심한 것
+   · 원래 소리 코드는 손대지 않아요. speechSynthesis.speak은 감싸기만 하고 반드시 그대로 불러요
+   · 앱이 붙여 둔 onstart는 지우지 않고 이어서 불러요
+   · 화면이 가려져 있을 때나 아직 아무것도 누르지 않았을 때는 세지 않아요 */
+(function () {
+  if (typeof speechSynthesis === 'undefined') return;
+  var tapped = false, bad = 0, shown = false, BOX = null;
+  try { ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach(function (t) {
+    document.addEventListener(t, function () { tapped = true; }, true); }); } catch (e) {}
+
+  var css = document.createElement('style');
+  css.textContent = '.sndbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99999;'
+    + 'background:#1B2750;color:#fff;border-radius:16px;padding:12px 14px;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.3);font-size:.95rem}'
+    + '.sndbar b{color:#FFD43B}'
+    + '.sndbar ol{margin:8px 0 0;padding-left:20px}.sndbar li{margin:3px 0}'
+    + '.sndbar .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+    + '.sndbar button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 14px;cursor:pointer}'
+    + '.sndbar .try{background:#FFD43B;color:#4A3800}.sndbar .cl{background:#3A4670;color:#fff}';
+  document.head.appendChild(css);
+
+  function hide() { try { if (BOX) BOX.remove(); } catch (e) {} BOX = null; shown = false; }
+  function show() {
+    if (shown) return; shown = true;
+    try {
+      BOX = document.createElement('div'); BOX.className = 'sndbar'; BOX.setAttribute('role', 'status');
+      BOX.innerHTML = '<div>🔈 <b>소리가 안 나와요.</b> 폰은 멀쩡해요. 크롬을 완전히 닫았다 다시 열면 돌아와요.</div>'
+        + '<ol><li>화면 아래 네모(최근 앱) 단추를 눌러요</li>'
+        + '<li>크롬 카드를 위로 올려서 끝내요</li>'
+        + '<li>크롬을 다시 열고 공부방으로 와요</li></ol>'
+        + '<div style="margin-top:8px;opacity:.85">폰 옆의 소리 크기(미디어 음량)도 한 번 올려 봐요.</div>'
+        + '<div class="row"><button type="button" class="try">🔊 다시 해 보기</button><button type="button" class="cl">닫기</button></div>';
+      BOX.querySelector('.cl').onclick = hide;
+      BOX.querySelector('.try').onclick = function () {
+        bad = 0; hide();
+        try { if (typeof say === 'function') say('소리가 잘 나나요?'); } catch (e) {}
+      };
+      document.body.appendChild(BOX);
+    } catch (e) { shown = false; }
+  }
+  function good() { bad = 0; hide(); }
+  function fail() { if (!tapped || document.hidden) return; bad++; if (bad >= 2) show(); }
+
+  /* 말소리: 시작되는지 지켜봐요 (원래 동작은 그대로 둬요) */
+  try {
+    var _speak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = function (u) {
+      try {
+        var started = false, was = u.onstart;
+        u.onstart = function (e) { started = true; good(); if (was) { try { was.call(this, e); } catch (x) {} } };
+        setTimeout(function () { try { if (!started && !speechSynthesis.speaking) fail(); } catch (x) {} }, 2500);
+      } catch (e) {}
+      return _speak(u);
+    };
+  } catch (e) {}
+
+  /* 효과음: 소리 장치가 가짜이거나 잠든 채로 안 깨면 '안 났다'고 세요 */
+  function ctxCheck() {
+    try {
+      /* 소리 장치를 하나만 쓰도록 한 안전망(MGAUDIO)이 있을 때만 봐요.
+         없으면 여기서 장치를 새로 만들게 되어 도리어 소리를 망가뜨려요. */
+      if (!window.__mgwake) return;
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      var c = new A();
+      if (c && c.__quiet) return fail();
+      if (c && c.state === 'suspended') {
+        try { c.resume(); } catch (e) {}
+        setTimeout(function () { try { if (c.state === 'suspended') fail(); else good(); } catch (x) {} }, 900);
+      }
+    } catch (e) { fail(); }
+  }
+  try { document.addEventListener('click', function () { if (tapped) setTimeout(ctxCheck, 300); }, true); } catch (e) {}
+  window.__sndhelp = { show: show, hide: hide, fail: fail, good: good, state: function () { return { bad: bad, shown: shown }; } };
+})();
+</script>
+<!-- ===== 소리가 안 날 때 알림 (2026-12-02) 끝 ===== -->
 </body>
 </html>
