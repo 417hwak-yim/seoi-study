@@ -10061,20 +10061,33 @@ details[open]:not(.subjfold)>summary::after{transform:rotate(180deg)}
   var lsGet = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var busy = function () { try { if (typeof VIEW !== 'undefined' && VIEW !== 'start' && VIEW !== 'home') return true; return !!document.querySelector('#drw, #mus, iframe, .modalcard, #mgpick'); } catch (e) { return true; } };
   var save = function () { try { if (typeof persist === 'function') persist(); } catch (e) {} };
-  var pending = false, running = false;
+  var pending = false, running = false, want = false;
+  /* RELOADSAFE 2026-12-03: 새 파일이 있어도 공부·그림·게임 중에는 절대 다시 읽지 않아요.
+     예전에는 확인을 시작한 뒤 150ms 만에 그냥 다시 읽었어요. 그래서 그 사이에 게임을 켜면
+     게임이 시작하자마자 꺼졌어요. 이제 다시 읽기 직전에 한 번 더 살펴보고,
+     지금 안 되면 그대로 두었다가 첫 화면으로 돌아왔을 때 받아요. */
+  var tryReload = function () {
+    if (!want) return;
+    if (document.hidden || busy()) return;        /* 지금은 안 돼요. 다음에 다시 봐요 */
+    want = false;
+    try { location.replace(location.pathname + '?r=' + Date.now() + location.hash); } catch (e) { location.reload(); }
+  };
   var run = function () { if (running) return; running = true; pending = false; var old = lsGet(VK); lsSet(FK, String(Date.now()));
     fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; }).catch(function () { return ''; }).then(function (v) {
       if (v) lsSet(VK, v); save(); running = false;
       /* 정말 새 파일일 때만 다시 받아요. 그대로면 아무것도 하지 않아요 */
-      if (v && old !== null && v !== old) setTimeout(function () { try { location.replace(location.pathname + '?r=' + Date.now() + location.hash); } catch (e) { location.reload(); } }, 150);
+      if (v && old !== null && v !== old) { want = true; setTimeout(tryReload, 400); }
     }); };
   var GAP = 30 * 60 * 1000;   /* 30분에 한 번만 물어봐요 */
   var entry = function () { if (document.hidden) return;
+    tryReload();                                  /* 받아 둔 새 파일이 있으면 지금 받아요 */
     var last = +lsGet(FK) || 0; if (last && Date.now() - last < GAP) return;
     if (busy()) { pending = true; return; } run(); };
   window.__fresh = entry;
   setTimeout(entry, 1200); window.addEventListener('pageshow', function (e) { if (e.persisted) entry(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) entry(); });
-  setInterval(function () { if (pending && !document.hidden && !busy() && lsGet(FK) !== dayKey()) run(); }, 20000);
+  /* 20초마다: 받아 둔 새 파일이 있으면 틈을 봐서 받고, 미뤄 둔 확인이 있으면 30분 규칙을 지켜 물어봐요 */
+  setInterval(function () { if (document.hidden) return; tryReload();
+    if (pending && !busy()) { var last = +lsGet(FK) || 0; if (!last || Date.now() - last >= GAP) run(); } }, 20000);
   /* 메인 화면은 다시 그려질 때마다 새로 만들어져서, 그때마다 단추를 그 안에 다시 붙여요 */
   function place() { var h = document.getElementById('hero'); if (h && b.parentNode !== h) h.appendChild(b); }
   place();
@@ -12930,7 +12943,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-03 저녁판 (4)';
+const APPBUILD = '2026-12-03 저녁판 (6)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -13014,5 +13027,65 @@ const APPBUILD = '2026-12-03 저녁판 (4)';
 })();
 </script>
 <!-- ===== 앱 점검 (2026-12-03) 끝 ===== -->
+<!-- ===== 끝까지 읽으면 저절로 완료 (2026-12-03) 시작 ===== -->
+<script>
+/* ===== READEND 2026-12-03: 글을 끝까지 내려 읽으면 저절로 '다 읽었어요'가 돼요 =====
+   읽을거리 셋이 완료되는 방법이 서로 달라서 아이가 헷갈렸어요.
+     · 오늘의 왜  → 퀴즈를 맞히면 저절로 (단추 없음)
+     · 오늘의 이슈 · 소중한 우리 몸 → 맨 아래 단추를 눌러야 함
+   그래서 채이는 "읽기만 하면 되는 거 아니야?" 하고 단추를 안 눌렀어요.
+   이제 셋 다 '읽으면 완료'로 맞춰요.
+
+   그냥 열었다 닫는 걸로는 안 되게 두 가지를 봐요
+     1) 글을 연 지 6초가 지났을 것
+     2) 맨 아래 상자가 1.6초 넘게 화면에 보일 것
+   긴 글은 끝까지 내려가는 데 그보다 오래 걸려서 저절로 지켜져요.
+   단추는 그대로 남아 있어서 먼저 눌러도 돼요.
+   원래 단추를 대신 눌러 주는 것이라 도장·소리·보물 세기까지 평소와 똑같이 돌아가요.
+
+   보이는지는 0.4초마다 자리를 재서 봐요. IntersectionObserver는 폰·미리보기에 따라
+   아예 안 불릴 때가 있어서, 어디서나 똑같이 도는 쪽을 골랐어요. */
+(function () {
+  var STEP = 400, NEED = 1600, MINOPEN = 6000, MAXLIFE = 20 * 60 * 1000;
+
+  function hook(id) {
+    var box = document.getElementById(id); if (!box) return;
+    if (box.dataset.re) return;
+    var btn = box.querySelector('#nwok, #bdok');
+    if (!btn) { box.dataset.re = 'done'; return; }      /* 이미 도장이 찍혔어요 */
+    box.dataset.re = '1';
+    /* 몸 이야기에는 'O·X 문제를 모두 풀고 눌러요'라는 제 규칙이 따로 있어요.
+       그래서 안내 글에 '문제가 있으면 다 풀고 나서요'를 같이 적었어요.
+       문제를 다 풀면 아래 되풀이가 저절로 눌러 줘요. */
+    if (!box.querySelector('.rehint')) {
+      try { btn.insertAdjacentHTML('afterend', '<p class="rehint" style="margin:8px 0 0;font-size:.86rem;opacity:.75">끝까지 내려 읽으면 저절로 ✔ 돼요. (문제가 있으면 다 풀고 나서요)</p>'); } catch (e) {}
+    }
+    var opened = Date.now(), seen = 0, iv = null, tried = 0;
+    var stop = function () { if (iv) { clearInterval(iv); iv = null; } };
+    iv = setInterval(function () {
+      try {
+        if (!document.body.contains(box)) return stop();            /* 화면을 떠났어요 */
+        if (Date.now() - opened > MAXLIFE) return stop();
+        var b = document.getElementById('nwok') || document.getElementById('bdok');
+        if (!b || !document.body.contains(b)) return stop();        /* 벌써 눌렀어요 */
+        var r = box.getBoundingClientRect();
+        var vis = r.bottom > 0 && r.top < (innerHeight || 0) && r.height > 0;
+        seen = vis ? seen + STEP : 0;
+        if (seen >= NEED && Date.now() - opened >= MINOPEN && Date.now() - tried > 5000) {
+          tried = Date.now(); seen = 0; b.click();
+          /* 눌러도 그대로면(예: O·X가 남았어요) 다음에 다시 해 봐요. 누른 뒤 단추가 사라지면 다음 돌 때 멈춰요 */
+        }
+      } catch (e) { stop(); }
+    }, STEP);
+  }
+  function paint() { try { hook('nwend'); hook('bdend'); } catch (e) {} }
+  var qd = 0;
+  (function go() { var a = document.getElementById('app'); if (!a) return setTimeout(go, 300);
+    new MutationObserver(function () { if (qd) return; qd = 1; setTimeout(function () { qd = 0; paint(); }, 150); }).observe(a, { childList: true, subtree: true });
+    paint(); })();
+  window.__readend = { paint: paint };
+})();
+</script>
+<!-- ===== 끝까지 읽으면 저절로 완료 (2026-12-03) 끝 ===== -->
 </body>
 </html>
