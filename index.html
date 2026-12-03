@@ -12922,5 +12922,97 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
 })();
 </script>
 <!-- ===== 소리가 안 날 때 알림 (2026-12-02) 끝 ===== -->
+<!-- ===== 앱 점검 (2026-12-03) 시작 ===== -->
+<script>
+/* ===== APPCHK 2026-12-03: 폰에서 무슨 일이 일어나는지 바로 볼 수 있는 점검 칸 =====
+   "고쳤는데 그대로예요"가 자꾸 되풀이돼서 넣었어요. 짐작 대신 폰이 직접 알려 줘요.
+   · 앱 파일: 지금 폰이 쓰고 있는 파일이 언제 것인지 (제가 올릴 때마다 아래 APPBUILD를 바꿔요)
+   · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
+   · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
+   첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
+const APPBUILD = '2026-12-03 저녁판 (4)';
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
+    + 'font:inherit;font-size:.82rem;color:#8A93AB;text-align:center;cursor:pointer}'
+    + '.appchkbox{margin:6px 0 10px;border:2px solid #C9D6EE;border-radius:14px;background:#fff;padding:12px 14px;font-size:.92rem;line-height:1.7}'
+    + '.appchkbox h4{margin:0 0 8px;font-size:1rem}'
+    + '.appchkbox dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}'
+    + '.appchkbox dt{font-weight:800;white-space:nowrap}'
+    + '.appchkbox dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}'
+    + '.appchkbox .bad{color:#B91C1C;font-weight:800}.appchkbox .good{color:#1C7A47;font-weight:800}'
+    + '.appchkbox .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+    + '.appchkbox .row button{font:inherit;font-weight:700;border:1.5px solid #C9D6EE;background:#F7F9FD;border-radius:10px;padding:8px 12px;cursor:pointer}';
+  document.head.appendChild(css);
+
+  function kb(n) { return Math.round(n / 102.4) / 10 + 'KB'; }
+  function saveTest() {
+    try {
+      var k = '__chk' + Date.now(), v = 'x'.repeat(2000);
+      localStorage.setItem(k, v);
+      var back = localStorage.getItem(k);
+      localStorage.removeItem(k);
+      return back === v ? null : '되돌려 읽지 못했어요';
+    } catch (e) { return (e && e.name) || '안 돼요'; }
+  }
+  function stateSize() {
+    try { return kb(JSON.stringify(STATE).length); } catch (e) { return '?'; }
+  }
+  function lsSize() {
+    try { var n = 0; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } return kb(n); }
+    catch (e) { return '?'; }
+  }
+  function readState() {
+    var out = [];
+    try { var d = new Date(), t = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      var N = (STATE.news || {}), W = (STATE.why || {}), B = (STATE.body || {});
+      var nd = (STATE.newsDay && STATE.newsDay.id) || null;
+      out.push(['오늘의 이슈', nd ? (N[nd] ? '읽음 ✓ (' + N[nd] + ')' : '아직 ✗') + ' · ' + nd : '아직 안 열었어요']);
+      out.push(['오늘의 왜', Object.keys(W).filter(function (k) { return W[k] === t; }).length ? '읽음 ✓' : '아직 ✗']);
+      out.push(['소중한 우리 몸', Object.keys(B).filter(function (k) { return B[k]; }).length + '편 읽음']);
+    } catch (e) { out.push(['읽을거리', '볼 수 없어요']); }
+    return out;
+  }
+  function panel() {
+    var err = saveTest();
+    var rows = [['앱 파일', APPBUILD]];
+    try { rows.push(['주소', location.pathname + (location.search || '')]); } catch (e) {}
+    rows.push(['기록 저장', err ? '<span class="bad">안 돼요 — ' + err + '</span>' : '<span class="good">잘 돼요</span>']);
+    rows.push(['기록 크기', stateSize() + ' · 이 기기 전체 ' + lsSize()]);
+    readState().forEach(function (r) { rows.push(r); });
+    return '<div class="appchkbox" id="appchkbox"><h4>🔎 앱 점검</h4><dl>'
+      + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('')
+      + '</dl><div class="row"><button type="button" data-chk="refresh">↻ 최신 파일 받기</button>'
+      + '<button type="button" data-chk="close">닫기</button></div>'
+      + '<p style="margin:8px 0 0;font-size:.84rem;color:#5A668C">이 내용을 아빠에게 그대로 알려 주면 돼요.</p></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.appchk');
+    if (b) { var old = document.getElementById('appchkbox');
+      if (old) { old.remove(); return; }
+      b.insertAdjacentHTML('afterend', panel()); return; }
+    var a = e.target.closest && e.target.closest('[data-chk]');
+    if (!a) return;
+    if (a.dataset.chk === 'close') { var x = document.getElementById('appchkbox'); if (x) x.remove(); return; }
+    if (a.dataset.chk === 'refresh') { try { location.replace(location.pathname + '?r=' + Date.now()); } catch (x) { location.reload(); } }
+  }, false);
+  /* 첫 화면 맨 아래에 작은 글씨로 붙여요 */
+  function paint() {
+    try {
+      var app = document.getElementById('app'); if (!app) return;
+      var home = app.querySelector('.moodrow') || app.querySelector('.todaybox');
+      if (!home) { var o = app.querySelector('.appchk'); if (o) o.remove(); var o2 = document.getElementById('appchkbox'); if (o2) o2.remove(); return; }
+      if (app.querySelector('.appchk')) return;
+      app.insertAdjacentHTML('beforeend', '<button type="button" class="appchk">🔎 앱 점검 · ' + APPBUILD + '</button>');
+    } catch (e) {}
+  }
+  var qd = 0;
+  (function go() { var a = document.getElementById('app'); if (!a) return setTimeout(go, 300);
+    new MutationObserver(function () { if (qd) return; qd = 1; setTimeout(function () { qd = 0; paint(); }, 150); }).observe(a, { childList: true, subtree: true });
+    paint(); })();
+  window.__appchk = { build: APPBUILD, saveTest: saveTest, panel: panel };
+})();
+</script>
+<!-- ===== 앱 점검 (2026-12-03) 끝 ===== -->
 </body>
 </html>
