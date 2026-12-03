@@ -7393,6 +7393,11 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
 (function(){
   const COL='#C2410C';
   const SCHOOL=[
+    /* ===== 해율음악학원 12~1월 일정 (2026-12-03) ===== */
+    {id:'haeyul-pixel-2026', date:'2026-12-02', cat:'학원', icon:'🧩', title:'겨울 픽셀아트 이론 특강', place:'해율음악학원',
+     note:'작은 네모를 하나씩 칠해서 그림을 만드는 걸 배우는 날이었어요.'},
+    {id:'haeyul-xmas-2026', date:'2026-12-22', cat:'학원', icon:'🎄', remind:1, title:'맛있는 크리스마스 파티', place:'해율음악학원',
+     note:'학원에서 크리스마스 파티를 해요! 친구들이랑 맛있는 것을 나누어 먹어요. 🎅'},
     {id:'s-theater-2026', date:'2026-11-04', cat:'행사', icon:'🎭', title:'소통연극 공연', note:'특수학급 문화예술 소통연극 공연을 보았어요.'},
     {id:'s-pottery-2026', date:'2026-11-10', cat:'체험', icon:'🏺', title:'도예 체험', note:'흙으로 그릇을 빚어 보았어요.'},
     {id:'s-yucho-2026', date:'2026-11-11', cat:'행사', icon:'🤝', title:'유초이음 · 협동놀이', note:'초등학교 형님들과 함께 협동놀이를 했어요.'},
@@ -7452,7 +7457,7 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
 
   ];
 
-  const CATC={'행사':'#C2410C','학사':'#2C6E8C','방학':'#2E8B57','체험':'#7A3E6A','시험':'#B7791F','준비':'#5B5BD6','수업':'#2E7D9A','안전':'#D9480F','공연':'#8E44AD'};
+  const CATC={'행사':'#C2410C','학사':'#2C6E8C','방학':'#2E8B57','체험':'#7A3E6A','시험':'#B7791F','준비':'#5B5BD6','수업':'#2E7D9A','안전':'#D9480F','공연':'#8E44AD','학원':'#B45309'};
   const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const today=()=>dk(new Date());
   const pd=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
