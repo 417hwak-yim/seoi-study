@@ -12594,7 +12594,11 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
   function board(){ var d=dayKey(), B=STATE.xgb; if(!B||B.d!==d||!B.t||Object.keys(B.t).length>=N) B=STATE.xgb={d:d,t:{},g:[]}; B.g=B.g||[]; return B; }
 
   var busy=false;
+  /* SUNXG 2026-12-06: 일요일(보따리)엔 크리스마스 뽑기 대신 게임을 구른대로 골라요.
+     12월 뽑기판이 mgOffer를 통째로 바꿔 써서 일요일 고르기가 사라졌어요. */
+  var _sunOffer=mgOffer;
   mgOffer=function(){
+    try{ if(new Date().getDay()===0 && typeof _sunOffer==='function') return _sunOffer.apply(this,arguments); }catch(e){}
     var M=mgState(), p=M&&M.pend;
     if(!p||busy||document.getElementById('xgift')||document.getElementById('mg-modal')) return;
     busy=true;
@@ -12972,7 +12976,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-05 (17)';
+const APPBUILD = '2026-12-06 (19)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
