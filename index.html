@@ -382,10 +382,7 @@ h1,h2,h3,.lesson b,.fb b,.mzq{text-wrap:balance}
 .nb,.stkline b,.result p b{white-space:nowrap!important; text-wrap:nowrap!important}
 .gtxt span .nb{display:inline}
 /* 계절 배경 그릇과 겨울 (12월~2월) */
-/* SCENEFIX 2026-12-05: 그림판(#scene)이 머리글 상자 전체를 채우고 있었어요.
-   폰에서는 그 상자가 처음 화면만큼(1600px 넘게) 길어져서, 해·언덕·나무·이정표가
-   아래 글 위에 내려앉아 글자를 지웠어요. 이제 그림은 인사말 뒤 띠 안에서만 그려요. */
-#scene{position:absolute; left:0; right:0; top:0; height:clamp(120px,38vw,260px); pointer-events:none; z-index:0; overflow:hidden; border-radius:24px}
+#scene{position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden; border-radius:24px}
 .autumn.winter{background:radial-gradient(ellipse 60% 34% at 18% 108%,#FFFFFF 0 99%,transparent 100%),radial-gradient(ellipse 70% 30% at 74% 112%,#EAF3FB 0 99%,transparent 100%),linear-gradient(165deg,#CFE4F7 0%,#E3F0FA 50%,#F4FAFE 100%)}
 .autumn.winter .hero p{color:#3A5A80}
 .autumn.winter .fallttl span{text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 4px 0 rgba(27,39,80,.18)}
@@ -624,7 +621,7 @@ body{background-color:#F4E7CF}
 @media (prefers-color-scheme:dark){ :root[data-season="winter"]:not([data-theme="light"]) body{background-color:var(--paper)} }
 :root[data-season="winter"][data-theme="dark"] body{background-color:var(--paper)}
 @media (prefers-reduced-motion:reduce){ .flake{animation:none!important; top:auto!important; bottom:calc(20% + var(--f) * 50%)} }
-#scene{position:absolute; left:0; right:0; top:0; height:clamp(120px,38vw,260px); pointer-events:none; z-index:0; overflow:hidden}
+#scene{position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden}
 /* 봄 배경 (3~5월) */
 .inkhero.spring{background:linear-gradient(180deg,#EEF4FB 0%,#FBE7EF 52%,#FFF4DC 100%)}
 .inkhero.spring .hero p{color:#4F6B3F}
@@ -3376,7 +3373,7 @@ function winterScene(){
   const PINE='<svg viewBox="0 0 80 110"><rect x="35" y="88" width="10" height="18" rx="2" fill="#6B4A33" stroke="#2B2520" stroke-width="1.6"/><g stroke="#2B2520" stroke-width="1.6" stroke-linejoin="round"><path d="M40 44 L70 92 H10Z" fill="#2F6B4F"/><path d="M40 22 L64 66 H16Z" fill="#37795A"/><path d="M40 4 L58 40 H22Z" fill="#3F8765"/></g><g fill="#FFFFFF" stroke="#B9C8D6" stroke-width="1"><path d="M40 4 L49 22 Q44 18 40 22 Q36 18 31 22Z"/><path d="M40 22 L52 44 Q46 39 40 44 Q34 39 28 44Z" transform="translate(0,6)"/><path d="M40 44 L55 68 Q47 62 40 68 Q33 62 25 68Z" transform="translate(0,6)"/></g></svg>';
   const SNOWMAN='<svg viewBox="0 0 70 96"><g stroke="#2B2520" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 52 L6 42 M50 52 L64 40" fill="none" stroke="#6B4A33" stroke-width="2.2"/><circle cx="35" cy="66" r="24" fill="#FFFFFF"/><circle cx="35" cy="32" r="16" fill="#FFFFFF"/><path d="M23 44 Q35 50 47 44 L45 50 Q35 55 25 50Z" fill="#C23B22"/><path d="M40 49 L46 62 L39 60Z" fill="#C23B22"/><rect x="24" y="8" width="22" height="12" rx="2" fill="#2B2520"/><path d="M19 20 H51" stroke-width="3"/><path d="M36 33 L47 36 L36 38Z" fill="#F08A24"/></g><circle cx="29" cy="28" r="2" fill="#2B2520"/><circle cx="40" cy="28" r="2" fill="#2B2520"/><circle cx="35" cy="60" r="2" fill="#2B2520"/><circle cx="35" cy="70" r="2" fill="#2B2520"/></svg>';
   const trees='<div class="atrees" aria-hidden="true"><span style="left:2%;--s:1">'+PINE+'</span><span style="left:12%;--s:.68">'+PINE+'</span><span style="left:23%;--s:.62;bottom:8%">'+SNOWMAN+'</span><span style="right:2%;--s:.8">'+PINE+'</span></div>';
-  const snow='<div class="leaves snow" aria-hidden="true">'+[[4,9,0,1],[11,12,5,.6],[19,10,2,.8],[27,14,8,.5],[35,11,4,1],[43,13,1,.7],[52,9.5,6,.55],[60,12.5,3,.9],[69,10.5,9,.65],[77,13.5,2.5,1],[86,11.5,7,.6],[94,9,4.5,.8]].map(f=>'<span class="leaf flake" style="left:'+f[0]+'%;--f:'+f[3]+';animation-duration:'+f[1]+'s;animation-delay:-'+f[2]+'s"></span>').join('')+'</div>';
+  const snow='<div class="leaves snow" aria-hidden="true">'+[[11,12,5,.6],[29,14,8,.5],[52,9.5,6,.55],[74,13.5,2.5,1],[92,9,4.5,.8]].map(f=>'<span class="leaf flake" style="left:'+f[0]+'%;--f:'+f[3]+';animation-duration:'+f[1]+'s;animation-delay:-'+f[2]+'s"></span>').join('')+'</div>';
   return hills+trees+snow;
 }
 
@@ -3406,14 +3403,15 @@ const ACORN='<svg viewBox="0 0 40 46"><path d="M20 3 Q21 6 20 9" stroke="#2B2520
 const litter=s=>{ let seed=7, h=''; const r=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
   if(s==='autumn'||!s||['winter','spring','summer'].indexOf(s)<0){
     const cols=['#C8402A','#E8B520','#E07B2A','#F0C63A','#B5372A','#D9682A'];
-    for(let i=0;i<11;i++){ const x=2+i*8.9+r()*4-2, pile=Math.exp(-Math.pow((x-20)/9,2))+Math.exp(-Math.pow((x-76)/11,2));   /* 두 군데는 수북하게 */
+    for(let i=0;i<6;i++){ const x=4+i*16+r()*5-2.5, pile=Math.exp(-Math.pow((x-20)/9,2))+Math.exp(-Math.pow((x-76)/11,2));   /* 두 군데는 수북하게 */
       for(let j=0;j<(pile>.7?2:1);j++){ const c=cols[Math.floor(r()*cols.length)], g=c==='#E8B520'||c==='#F0C63A';
         h+='<i class="fleaf" style="left:'+(x+r()*2.4-1.2).toFixed(1)+'%;bottom:'+(j*7+r()*5-5).toFixed(0)+'px;width:'+(.8+r()*.45).toFixed(2)+'em;transform:rotate('+Math.round(r()*300-150)+'deg)">'+(g?GINKGO(c):MAPLE(c))+'</i>'; } }
     [[24,3,-18],[52,0,10],[80,4,22]].forEach(a=>{ h+='<i class="facorn" style="left:'+a[0]+'%;bottom:'+a[1]+'px;transform:rotate('+a[2]+'deg)">'+ACORN+'</i>'; });
   }else{ const set=s==='winter'?['❄️','❄️','⛄','❄️']:s==='spring'?['🌸','🌸','🌷','🌼']:['🐚','⭐','🐚','🦀'];
-    for(let i=0;i<22;i++) h+='<i style="left:'+(1+i*4.5+r()*2.4).toFixed(1)+'%;bottom:'+(r()*6-2).toFixed(0)+'px;font-size:'+(.72+r()*.5).toFixed(2)+'em;transform:rotate('+Math.round(r()*120-60)+'deg)">'+set[Math.floor(r()*set.length)]+'</i>'; }
+    for(let i=0;i<10;i++) h+='<i style="left:'+(3+i*10+r()*4).toFixed(1)+'%;bottom:'+(r()*6-2).toFixed(0)+'px;font-size:'+(.72+r()*.5).toFixed(2)+'em;transform:rotate('+Math.round(r()*120-60)+'deg)">'+set[Math.floor(r()*set.length)]+'</i>'; }
   return '<div class="litter" aria-hidden="true">'+h+'</div>'; };
-const scene=s=>'<span class="inksun" aria-hidden="true"></span>'+(s==='winter'?winterScene():s==='spring'?springScene():s==='summer'?summerScene():hills+trees+fall)+litter(s);
+/* NOSUN 2026-12-05: 해를 뺐어요. 겨울엔 하얀 해라 보이지도 않으면서 글자만 가렸어요. */
+const scene=s=>''+(s==='winter'?winterScene():s==='spring'?springScene():s==='summer'?summerScene():hills+trees+fall)+litter(s);
   /* 오늘의 학습: 과목마다 다음에 할 단계를 하나씩 뽑아요. 메인 화면에서는 배너 오른쪽에 놓아요 */
   let todayBox='';
   /* 오늘의 학습은 그날 처음 정해진 단계가 자정까지 그대로 있어요. 끝내면 ‘완료’로 보이고, 자정이 지나면 그다음 단계로 바뀌어요.
@@ -12480,8 +12478,12 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
   +'.xmas .modal .modalcard{position:relative;overflow:hidden}'
   +'.xmas .modal .modalcard .big{position:relative}'
   +'.xmas .modal .modalcard .big::after{content:"\\1F385";position:absolute;right:-6px;top:-10px;font-size:.5em;transform:rotate(14deg)}'
-  +'.xmas .xsnow{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:9998;overflow:hidden}'
-  +'.xmas .xsnow i{position:absolute;top:-16px;font-style:normal;color:#fff;opacity:.55;text-shadow:0 1px 2px rgba(80,110,150,.45);animation:xsf linear infinite}'
+  +'.xmas .xsnow{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:0;overflow:hidden}'
+  /* XSNOW 2026-12-05: 12월 눈이 글자 위로 지나가 글이 안 보였어요.
+     눈은 그대로 내리되, 공부방을 눈보다 위에 두어 상자 사이 빈 곳에서만 보이게 해요.
+     (화면 맨 위 단추들(z 50~900)과 뽑기판(z 8500)은 그대로 위에 있어요.) */
+  +'.xmas #app{position:relative;z-index:1}'
+  +'.xmas .xsnow i{position:absolute;top:-16px;font-style:normal;color:#fff;opacity:.5;text-shadow:0 1px 2px rgba(80,110,150,.45);animation:xsf linear infinite}'
   +'@keyframes xsf{from{transform:translate3d(0,-16px,0)}to{transform:translate3d(14px,104vh,0)}}'
   +'.xmas .mgcard .mghead{background:linear-gradient(90deg,#D7332F,#3F9E63);color:#fff}'
   +'.xmas .bgcard,.xmas .ttgm{border-color:#3F9E63}'
@@ -12970,7 +12972,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-05 (15)';
+const APPBUILD = '2026-12-05 (17)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
