@@ -382,7 +382,10 @@ h1,h2,h3,.lesson b,.fb b,.mzq{text-wrap:balance}
 .nb,.stkline b,.result p b{white-space:nowrap!important; text-wrap:nowrap!important}
 .gtxt span .nb{display:inline}
 /* 계절 배경 그릇과 겨울 (12월~2월) */
-#scene{position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden; border-radius:24px}
+/* SCENEFIX 2026-12-05: 그림판(#scene)이 머리글 상자 전체를 채우고 있었어요.
+   폰에서는 그 상자가 처음 화면만큼(1600px 넘게) 길어져서, 해·언덕·나무·이정표가
+   아래 글 위에 내려앉아 글자를 지웠어요. 이제 그림은 인사말 뒤 띠 안에서만 그려요. */
+#scene{position:absolute; left:0; right:0; top:0; height:clamp(120px,38vw,260px); pointer-events:none; z-index:0; overflow:hidden; border-radius:24px}
 .autumn.winter{background:radial-gradient(ellipse 60% 34% at 18% 108%,#FFFFFF 0 99%,transparent 100%),radial-gradient(ellipse 70% 30% at 74% 112%,#EAF3FB 0 99%,transparent 100%),linear-gradient(165deg,#CFE4F7 0%,#E3F0FA 50%,#F4FAFE 100%)}
 .autumn.winter .hero p{color:#3A5A80}
 .autumn.winter .fallttl span{text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 4px 0 rgba(27,39,80,.18)}
@@ -512,7 +515,9 @@ h1{letter-spacing:-.02em}
 .inkhero .hero p{color:#6F6252}
 .inkhero .cal{position:relative; z-index:1}
 .inkhills{position:absolute; left:0; right:0; bottom:0; width:100%; height:clamp(64px,17vw,140px); color:#2B2520}
-.inksun{position:absolute; left:7%; bottom:clamp(34px,9vw,84px); width:clamp(30px,7vw,64px); aspect-ratio:1; border-radius:50%; background:#C23B22; opacity:.8}
+/* SUNFIX 2026-12-05: 머리글 그림판(.inkhero)이 폰에서 처음 화면 전체 높이로 늘어나서,
+   %로 자리를 잡던 해가 글 위(일정 띠)에 내려앉아 글자를 지웠어요. 이제 늘 하늘 쪽 맨 위에 있어요. */
+.inksun{position:absolute; left:7%; top:clamp(8px,2.4vw,20px); bottom:auto; width:clamp(30px,7vw,64px); aspect-ratio:1; border-radius:50%; background:#C23B22; opacity:.8}
 .vseal{display:block; width:fit-content; background:#C23B22; color:#FFF6E8; border-radius:4px; padding:.2em .55em; font-size:max(.3em,.8rem); line-height:1.2; letter-spacing:.15em; margin:0 0 .35em; transform:rotate(-3deg)}
 .vseal .hj{font-weight:900}
 .kidface{border:3px solid #FFFBF1; box-shadow:0 0 0 1.5px #2B2520; transform:none}
@@ -599,7 +604,7 @@ h1,h2,h3,.lesson b,.fb b,.mzq{text-wrap:balance}
 /* 가을 배경 */
 .inkhero{background:linear-gradient(180deg,#FCF1D6 0%,#F8DDAE 52%,#EFBE80 100%)}
 .inkhero .hero p{color:#7A4A21}
-.inksun{left:30%; bottom:clamp(40px,10vw,92px); width:clamp(34px,8vw,72px); background:radial-gradient(circle at 50% 45%,#F26B3A,#D9412B); opacity:.9}
+.inksun{left:30%; top:clamp(8px,2.4vw,20px); bottom:auto; width:clamp(34px,8vw,72px); background:radial-gradient(circle at 50% 45%,#F26B3A,#D9412B); opacity:.9}
 .atrees{position:absolute; left:0; right:0; bottom:0; height:clamp(64px,17vw,140px); pointer-events:none; z-index:0}
 .atrees>span{position:absolute; bottom:18%; width:calc(clamp(40px,9vw,84px) * var(--s))}
 .atrees svg{display:block; width:100%; height:auto}
@@ -611,7 +616,7 @@ body{background-color:#F4E7CF}
 /* 겨울 배경 (12월~2월) */
 .inkhero.winter{background:linear-gradient(180deg,#CFE0EE 0%,#E4EEF5 55%,#F5F9FB 100%)}
 .inkhero.winter .hero p{color:#4B5B6B}
-.inkhero.winter .inksun{left:32%; bottom:auto; top:10%; width:clamp(28px,6.5vw,58px); background:radial-gradient(circle at 50% 45%,#FFFDF0,#FFE9A8); opacity:.95; box-shadow:0 0 0 6px rgba(255,244,200,.35)}
+.inkhero.winter .inksun{left:32%; top:clamp(8px,2.4vw,20px); bottom:auto; width:clamp(28px,6.5vw,58px); background:radial-gradient(circle at 50% 45%,#FFFDF0,#FFE9A8); opacity:.95; box-shadow:0 0 0 6px rgba(255,244,200,.35)}
 .inkhero.winter .atrees>span{bottom:14%}
 .flake{width:calc(clamp(6px,1.3vw,11px) * var(--f))!important; aspect-ratio:1; border-radius:50%; background:#FFFFFF; box-shadow:0 0 0 1px rgba(150,175,200,.55); top:-8%!important; animation-name:snowfall!important}
 @keyframes snowfall{0%{transform:translate(0,0)} 25%{transform:translate(10px,110px)} 50%{transform:translate(-8px,220px)} 75%{transform:translate(9px,330px)} 100%{transform:translate(0,460px)}}
@@ -619,17 +624,17 @@ body{background-color:#F4E7CF}
 @media (prefers-color-scheme:dark){ :root[data-season="winter"]:not([data-theme="light"]) body{background-color:var(--paper)} }
 :root[data-season="winter"][data-theme="dark"] body{background-color:var(--paper)}
 @media (prefers-reduced-motion:reduce){ .flake{animation:none!important; top:auto!important; bottom:calc(20% + var(--f) * 50%)} }
-#scene{position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+#scene{position:absolute; left:0; right:0; top:0; height:clamp(120px,38vw,260px); pointer-events:none; z-index:0; overflow:hidden}
 /* 봄 배경 (3~5월) */
 .inkhero.spring{background:linear-gradient(180deg,#EEF4FB 0%,#FBE7EF 52%,#FFF4DC 100%)}
 .inkhero.spring .hero p{color:#4F6B3F}
-.inkhero.spring .inksun{left:32%; bottom:auto; top:10%; width:clamp(26px,6vw,54px); background:radial-gradient(circle at 50% 45%,#FFF7CF,#FFD98A); opacity:.95; box-shadow:0 0 0 6px rgba(255,226,150,.35)}
+.inkhero.spring .inksun{left:32%; top:clamp(8px,2.4vw,20px); bottom:auto; width:clamp(26px,6vw,54px); background:radial-gradient(circle at 50% 45%,#FFF7CF,#FFD98A); opacity:.95; box-shadow:0 0 0 6px rgba(255,226,150,.35)}
 .petal{width:calc(clamp(8px,1.6vw,14px) * var(--f))!important; aspect-ratio:1.25; background:#F9B5CC; border-radius:80% 12% 80% 12%; box-shadow:0 0 0 1.2px rgba(43,37,32,.28); top:-8%!important}
 :root[data-season="spring"] body{background-color:#F5F1E3}
 /* 여름 배경 (6~8월) */
 .inkhero.summer{background:linear-gradient(180deg,#9FD6F6 0%,#CDECFA 58%,#EDF8FD 100%)}
 .inkhero.summer .hero p{color:#2B5E7E}
-.inkhero.summer .inksun{left:33%; bottom:auto; top:8%; width:clamp(30px,7vw,62px); background:radial-gradient(circle at 50% 45%,#FFE86E,#FFC21F); opacity:1; box-shadow:0 0 0 7px rgba(255,214,70,.38)}
+.inkhero.summer .inksun{left:33%; top:clamp(8px,2.4vw,20px); bottom:auto; width:clamp(30px,7vw,62px); background:radial-gradient(circle at 50% 45%,#FFE86E,#FFC21F); opacity:1; box-shadow:0 0 0 7px rgba(255,214,70,.38)}
 .cloudx{position:absolute; left:-22%; width:calc(clamp(42px,9vw,86px) * var(--s,1)); animation:cloudmove linear infinite}
 .cloudx svg{display:block; width:100%; height:auto}
 @keyframes cloudmove{from{left:-22%} to{left:110%}}
@@ -12965,7 +12970,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-05 (14)';
+const APPBUILD = '2026-12-05 (15)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
