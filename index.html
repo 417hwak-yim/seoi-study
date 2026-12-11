@@ -3451,7 +3451,12 @@ const scene=s=>''+(s==='winter'?winterScene():s==='spring'?springScene():s==='su
           nx=seq.slice(p+1).find(open)||seq.find(open)||null; }
         if(nx){ TD.a[k]={uid:nx.u.id,l:nx.l}; delete TD.done[k]; changed=true; } }
       if(!nx){ nDone++; cards+='<button class="todaycard done" style="--u:'+S.color+'" data-go="subj:'+k+'">'+mascot(MK[k],40,true)+'<span class="tt"><b>'+S.name+'</b><span class="tl">모두 끝냈어요! 🎉</span></span></button>'; return; }
-      const did=!!TD.done[k]; if(did) nDone++; mid=!did&&rmid>=0&&seq[rmid]===nx;
+      /* 2026-12-11: 완료 ✔ 는 진짜 기록(prog)에서 바로 끌어와요.
+         예전에는 하루치 표시(TD.done)만 봤어요. 그 표시는 오늘 낼 단계가 바뀔 때 지워지고,
+         과목 살펴보기처럼 다른 길로 들어가서 푼 날에는 아예 안 찍혔어요.
+         그래서 정말로 끝낸 단계가 '안 했다'고 다시 올라오고, 보물만 먼저 모이는 일이 있었어요. */
+      let did=!!TD.done[k]; if(!did&&prog[nx.u.id+'-'+nx.l]){ did=true; TD.done[k]=1; changed=true; }
+      if(did) nDone++; mid=!did&&rmid>=0&&seq[rmid]===nx;
       const G=GRADES[nx.g], u=nx.u, ln=nx.l==='s'?(u.rev?'마무리 평가':'실전 문제'):(u.rev?'평가 '+(nx.l+1)+' ':(nx.l+1)+'단계 ')+LN(u,nx.l)[0];
       if(k==='ch'){ cards+='<button class="todaycard tdboard'+(did?' did':'')+'" style="--u:#7C4A1E" data-go="today:'+nx.g+':'+nx.ui+'_'+nx.l+'"'+(did?' aria-label="한글 보드게임, 오늘 완료. 누르면 한 판 더 해요"':'')+'><span class="tgdice" aria-hidden="true">🎲</span><span class="tt"><b>한글 보드게임</b><span class="tl">'+(did?'오늘 한 판 했어요!':'한 판 하기')+'</span></span>'+(did?'<span class="tdone" role="img" aria-label="오늘 완료">완료</span>':'<span class="tgo" aria-hidden="true">▶</span>')+'</button>'; return; }
 cards+='<button class="todaycard'+(did?' did':'')+'" style="--u:'+S.color+'" data-go="today:'+nx.g+':'+nx.ui+'_'+nx.l+'"'+(did?' aria-label="'+S.name+' '+ln+', 오늘 완료. 누르면 다시 해요"':'')+'>'+mascot(MK[k],40,did)+'<span class="tt"><b>'+S.name+'</b><span class="tw">'+(G.subj==='math'||G.subj==='ko'?G.step+' ':'')+G.name+' · '+u.label+'</span><span class="tl">'+(mid?'이어서: ':'')+ln+'</span></span>'+(did?'<span class="tdone" role="img" aria-label="오늘 완료">완료</span>':'<span class="tgo" aria-hidden="true">▶</span>')+'</button>'; });
@@ -7751,10 +7756,15 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
   /* ACAD 2026-12-05: 학원 일정(해율음악학원 등)이 '유치원 일정'이라는 이름을 달고 나왔어요.
      일정마다 어디 일정인지에 맞춰 이름을 붙여요. 학원 일정은 '학원 일정'으로 나와요. */
   const LBOF=N=>(N&&N.cat==='학원')?'학원 일정':'유치원 일정';
-  function banner(){ const U=upcoming(), N=U[0], LB=LBOF(N);
+  /* 2026-12-11: 처음 화면 띠가 '11/30'처럼 지난 날짜를 보여 주던 것을 고쳐요.
+     12월 주제처럼 한 달 내내 이어지는 일정은 시작 날짜 때문에 목록 맨 앞에 서서,
+     정작 다가오는 일정(발레 공연, 졸업식 …)을 가렸어요.
+     ① 앞으로 올 일정을 먼저 보여 줘요  ② 그런 게 없을 때만 지금 하고 있는 긴 일정을 보여 줘요
+     ③ 긴 일정을 보여 줄 때는 시작 날짜 대신 '○/○까지'로 적어요 */
+  function banner(){ const U=upcoming(), t0=today(), N=U.find(x=>x.date>=t0)||U[0], LB=LBOF(N);
     if(!N) return '<button class="scban sm" data-go="school"><span class="sci">🏫</span><span class="scone"><b class="sclb" style="display:inline;color:#B4462E;font-size:.82rem;margin-right:5px;white-space:nowrap">'+LB+':</b>보기</span><span class="scbdg far">›</span></button>';
     const s=stat(N), far=days(today(),N.date)>14&&s.k==='soon';
-    return '<button class="scban sm" data-go="school" aria-label="'+LB+' 보기"><span class="sci">🏫</span><span class="scone"><b class="sclb" style="display:inline;color:#B4462E;font-size:.82rem;margin-right:5px;white-space:nowrap">'+LB+':</b>'+mdS(N.date)+' '+N.icon+' '+E(N.title)+'</span><span class="scbdg '+(far?'far':s.k)+'">'+s.badge+'</span></button>'; }
+    return '<button class="scban sm" data-go="school" aria-label="'+LB+' 보기"><span class="sci">🏫</span><span class="scone"><b class="sclb" style="display:inline;color:#B4462E;font-size:.82rem;margin-right:5px;white-space:nowrap">'+LB+':</b>'+((N.end&&t0>=N.date&&t0<=N.end)?mdS(N.end)+'까지':mdS(N.date))+' '+N.icon+' '+E(N.title)+'</span><span class="scbdg '+(far?'far':s.k)+'">'+s.badge+'</span></button>'; }
 
   /* 학교 달력 */
   let CM=null, CSEL=null;
@@ -8832,7 +8842,8 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
   function homeCheck() { const t = new Date(), k = dk(t), tb = $app.querySelector('.todaybox');
     /* 오늘의 학습을 정말 다 했을 때만 기록해요: 과목 수(예: 16 / 16)가 다 찼고, 목록에 보이는 카드(아빠와 복습·최상위 수학·시계 포함, 복습 상자 카드는 빼고)가 모두 ‘완료’여야 해요 */
     if (tb) { const m = /(\d+)\s*\/\s*(\d+)/.exec((tb.querySelector('h2') || tb).textContent || ''), cards = tb.querySelectorAll('.todaygrid > .todaycard:not(.rvcard)');
-      const cnt = tb.classList.contains('alldone') && (!m || (+m[2] > 0 && +m[1] >= +m[2])), rest = tb.querySelector('.todaygrid > .todaycard:not(.did):not(.done):not(.rvcard)');
+      /* 2026-12-11: 보물 판정에서도 📌 밀린 단계 칸은 빼요 (위와 같은 까닭) */
+      const cnt = tb.classList.contains('alldone') && (!m || (+m[2] > 0 && +m[1] >= +m[2])), rest = tb.querySelector('.todaygrid > .todaycard:not(.did):not(.done):not(.rvcard):not(.miss)');
       if (cnt && cards.length && !rest && !S().days[k]) { S().days[k] = 1; save(); } }
     const info = setOf(t); if (!$app.querySelector('.trcard')) { const sb = streakBefore(t) + (done(t) ? 1 : 0), dots = Array.from({ length: 7 }, (_, i) => '<i class="' + (i < (sb % 7 || (sb && done(t) ? 7 : 0)) ? 'on' : '') + '"></i>').join(''), b = bonusSec(t);
       const card = '<button class="trcard" type="button" data-go="trbox"><span class="ti">🧰</span><span><b>보물 상자' + (info ? ' · ' + info.st.ic + ' ' + info.own.length + ' / ' + info.st.items.length : '') + '</b><span class="trstreak">🔥 ' + sb + '일 연속 ' + dots + (b ? ' <span class="trbonus">오늘 게임 ' + b[0] + '초!</span>' : '') + '</span></span><span class="tg">›</span></button>';
@@ -9590,7 +9601,10 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
     const grid=tb.querySelector('.todaygrid'); if(!grid) return;
     const cards=[...grid.querySelectorAll(':scope > .todaycard')];
     /* 오늘의 학습 개수: 목록에 있는 카드(과목, 아빠와 복습, 최상위 수학 등)를 모두 세요. 이어서 하기·복습 상자·다 끝낸 과목 카드는 빼요 */
-    const lessons=cards.filter(c=>!/\b(resume|rvcard|done)\b/.test(c.className));
+    /* 2026-12-11: 📌 밀린 단계 칸은 오늘 주어진 학습이 아니라 지나간 것이라서 세지 않아요.
+       그 칸은 끝내도 '완료'가 되지 않고 다음 밀린 단계로 바뀌기만 해요.
+       세고 있으면 「오늘의 학습」이 영영 다 안 차고, 그래서 보물도 영영 안 생겨요. */
+    const lessons=cards.filter(c=>!/\b(resume|rvcard|done|miss)\b/.test(c.className));
     const done=lessons.filter(c=>c.classList.contains('did')).length, total=lessons.length;
     { const tc=tb.querySelector('h2 .tcount'); if(tc) tc.innerHTML='<b>'+done+'</b> / '+total;
       const bar=tb.querySelector('.tbar'); if(bar){ bar.style.setProperty('--n',total); bar.setAttribute('aria-valuemax',total); bar.setAttribute('aria-valuenow',done); const bi=bar.querySelector('i'), bs=bar.querySelector('span'); if(bi) bi.style.width=(total?Math.round(done/total*100):0)+'%'; if(bs) bs.textContent=done>=total?'모두 끝!':'남은 학습 '+(total-done)+'개'; }
@@ -10362,10 +10376,10 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
 #app .stkline > span:not(.stk){word-break:break-all!important}
 /* 과목 화면 아래 '도장 n / m · 지도 보기' 칸은 빼요 (도장 지도는 쓰지 않아요. 차시 도장 기록·단원 카드의 도장 표시는 그대로) */
 #app .smapmini{display:none!important}
-#totop{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;width:50px;height:50px;padding:0;border:0;border-radius:50%;
+#totop{position:fixed;right:14px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:50;width:50px;height:50px;padding:0;border:0;border-radius:50%;
   background:rgba(30,42,74,.42);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;
-  transform:translate(-50%,14px);transition:opacity .25s,transform .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
-#totop.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  transform:translateY(14px);transition:opacity .25s,transform .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+#totop.on{opacity:1;pointer-events:auto;transform:translateY(0)}
 #totop svg{width:26px;height:26px}
 .a-dangle,.trscene.trtree .trslot > .tra.a-dangle{transform-origin:50% 50%!important;animation:adg2 5.5s ease-in-out infinite!important}
 /* 줄 길이는 애니메이션이 바꿔요(여기에 !important로 높이를 고정하면 줄이 거미와 함께 통째로 움직여요) — 줄 윗끝은 제자리, 거미만 오르락내리락 */
@@ -13118,7 +13132,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-11 (1)';
+const APPBUILD = '2026-12-12 (1)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
