@@ -5364,7 +5364,8 @@ const MGXMAS="\u003cscript\u003e(function(){var on=false;try{on=new Date().getMo
  +"function add(){var b=document.body||document.documentElement;b.appendChild(gl);b.appendChild(w);b.appendChild(g);}"
  +"if(document.body)add();else document.addEventListener('DOMContentLoaded',add);})();\u003c/script\u003e";
 const MGEXT={};   /* 따로 뺀 큰 게임 파일 (index.html 옆에 함께 올려요) */
-const MGSD=k=>{ const s=MGSRCGET()[k], m=/<head[^>]*>/i.exec(s), G=MGGUARD+MGXMAS; return m?s.slice(0,m.index+m[0].length)+G+s.slice(m.index+m[0].length):G+s; };
+const MGREADY="\u003cscript\u003e\n/* MGREADY 2026-12-14: 게임이 「손가락을 받을 채비」가 끝났다고 공부방에 알려요.\n   까닭: 글(HTML)만 다 읽혀도 게임 코드가 아직 안 돌면 눌러도 아무 일이 안 일어나요.\n   화면은 보이니 아이는 눌러 보고 「터치가 안 돼요」 하게 되지요.\n   이제 게임이 누르기·끌기를 받는 자리를 처음 만들면 그때 공부방에 알리고,\n   공부방은 그 신호를 받고 나서 가림막을 걷어요. */\n(function(){\n var sent=false;\n function tell(){ if(sent) return; sent=true; try{ parent.postMessage({__mgready:1},'*'); }catch(e){} }\n try{\n  var P=EventTarget.prototype, orig=P.addEventListener, RX=/^(pointerdown|touchstart|mousedown|click)$/i;\n  P.addEventListener=function(t,f,o){ try{ if(f&&RX.test(String(t))) setTimeout(tell,0); }catch(e){} return orig.call(this,t,f,o); };\n }catch(e){}\n /* onclick 으로만 받는 게임도 있으니, 다 읽히면 조금 뒤에 알려요 */\n function done(){ setTimeout(tell,80); }\n if(document.readyState==='complete') done(); else { try{ addEventListener('load',done); }catch(e){} }\n /* 아무 소식이 없어도 4초 뒤에는 알려요 (게임이 영영 안 열리는 일은 없게) */\n setTimeout(tell,4000);\n})();\n\u003c/script\u003e";
+const MGSD=k=>{ const s=MGSRCGET()[k], m=/\u003chead[^\u003e]*\u003e/i.exec(s), G=MGGUARD+MGXMAS+MGREADY; return m?s.slice(0,m.index+m[0].length)+G+s.slice(m.index+m[0].length):G+s; };
 
 /* 2026-11-15: 큰 보드게임(하늘 기계섬 잇기·훈민 큐브)은 따로 만든 파일을 작은 창 안에서 그대로 열어요.
    공부가 아니라 그냥 재미로 하는 놀이라, 시간 제한도 도장도 없어요. */
@@ -5430,12 +5431,27 @@ function mgPlay(k,sec){
   const ld=document.getElementById('mg-load'), rt=document.getElementById('mg-retry'); let loaded=false;
   const loadIt=()=>{ loaded=false; ld.hidden=false; rt.hidden=true; if(MGEXT[k]) fr.src=MGEXT[k]; else fr.srcdoc=MGSD(k); setTimeout(()=>{ if(!loaded&&document.body.contains(fr)) rt.hidden=false; },10000); };
   fr.addEventListener('load',()=>{ if(!fr.srcdoc&&!fr.src) return; loaded=true; setTimeout(()=>{ ld.hidden=true; },250); });
-  /* MGVEIL 2026-12-12: 바깥에서 받아오는 것이 늦어도 게임 그림이 다 그려지면 가림막을 걷어요 */
-  (function(){ let vn=0; const vt=setInterval(()=>{ vn++;
-    if(!document.body.contains(fr)||ld.hidden){ clearInterval(vt); return; }
-    let ok=false; try{ const vd=fr.contentDocument; ok=!!(vd&&vd.readyState!=='loading'&&vd.body&&vd.body.children.length>1); }catch(e){ ok=false; }
-    if(ok){ loaded=true; ld.hidden=true; clearInterval(vt); }
-    if(vn>150) clearInterval(vt); },120); })();
+  /* MGVEIL 2026-12-12 · MGTOUCH 2026-12-14: 「게임은 보이는데 처음에 터치가 안 돼요」를 고쳐요.
+     예전에는 글(HTML)만 다 읽히면 가림막을 걷었어요. 그런데 그때는 게임 코드가 아직 다 돌지 않아
+     손가락을 받을 채비가 안 된 때가 있었어요. 화면은 보이니 아이는 눌러 보는데 아무 일도 안 일어나고,
+     잠시 뒤에야 되었지요. 이제는 게임이 스스로 「채비 끝」이라고 알려 올 때(MGREADY) 걷어요.
+     아주 느린 기기에서 3초가 넘으면 예전처럼 걷어 주어, 게임이 영영 안 열리는 일은 없어요. */
+  (function(){ let vn=0, said=false;
+    const onMsg=e=>{ try{ if(e.source===fr.contentWindow&&e.data&&e.data.__mgready) said=true; }catch(x){} };
+    window.addEventListener('message',onMsg);
+    const bye=()=>{ try{ window.removeEventListener('message',onMsg); }catch(x){} };
+    const vt=setInterval(()=>{ vn++;
+    if(!document.body.contains(fr)||ld.hidden){ clearInterval(vt); bye(); return; }
+    let ok=false, half=false;
+    try{ const vd=fr.contentDocument;
+      half=!!(vd&&vd.readyState!=='loading'&&vd.body&&vd.body.children.length>1);
+      ok=!!(half&&said); }catch(e){ ok=false; half=false; }
+    if(!ok&&half&&vn>25) ok=true;   /* 3초가 넘으면 더 기다리지 않아요 */
+    /* 채비가 끝나도 화면에 실제로 그려지기까지 한 박자가 더 걸려요.
+       그 사이에 누르면 「눌러도 안 돼요」가 되니, 두 번 그린 뒤에 걷어요. */
+    if(ok){ loaded=true; clearInterval(vt); bye();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ try{ ld.hidden=true; }catch(x){} })); }
+    if(vn>150){ clearInterval(vt); bye(); } },120); })();
   rt.onclick=()=>{ try{ fr.srcdoc=''; }catch(e){} setTimeout(loadIt,50); };
   setTimeout(loadIt,30); last=performance.now(); timer=setInterval(tick,200);
   /* 2026-11-13: 게임 도중에 ‘그만하기’나 뒤로 가기를 누르면 바로 닫지 않고 먼저 물어요.
@@ -13169,7 +13185,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-13 (1)';
+const APPBUILD = '2026-12-14 (1)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
