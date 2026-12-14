@@ -1735,7 +1735,8 @@ const phLessons=u=>{ if(u._ls) return u._ls; const P=phParts(u), lv1=u.lv===1, o
   out.forEach((o,k)=>{ const same=out.filter(x=>x[0].replace(/ [①②③④]$/,'')===o[0]); if(same.length>1) same.forEach((x,j)=>{ x[0]+=' '+'①②③④'[j]; }); });
   if(P.length===3) out.push(['낱말 모아 다지기','배운 낱말을 모두 섞어 풀어요']);
   out.push(lv1?['글자 다지기','큰 글자와 작은 글자, 첫 글자를 찾아요']:['문장 읽기','배운 낱말로 만든 문장을 읽고 풀어요']); return u._ls=out; };
-const LS=u=>u.rev?REV_LESSONS[u.kind==='rd'?'rd':u.kind==='wd'?'wd':u.kind==='st'?'story':u.kind==='ph'?'eng':u.kind==='ma'?'math':u.kind==='ko'?'ko':'hanja']:u.kind==='ph'?phLessons(u):u.kind==='ma'?MA_LESSONS:u.kind==='ko'?KO_LESSONS[u.sub]:u.kind==='st'?ST_LESSONS:u.kind==='wd'?(u.rel==='cho'?CH_LESSONS:WD_LESSONS):u.kind==='rd'?RD_LESSONS:LESSONS;
+/* 2026-12-14: 단원이 제 차시 목록을 가지고 있으면 그것을 먼저 써요 (피노키오는 읽기가 3차시예요) */
+const LS=u=>u.lessons?u.lessons:u.rev?REV_LESSONS[u.kind==='rd'?'rd':u.kind==='wd'?'wd':u.kind==='st'?'story':u.kind==='ph'?'eng':u.kind==='ma'?'math':u.kind==='ko'?'ko':'hanja']:u.kind==='ph'?phLessons(u):u.kind==='ma'?MA_LESSONS:u.kind==='ko'?KO_LESSONS[u.sub]:u.kind==='st'?ST_LESSONS:u.kind==='wd'?(u.rel==='cho'?CH_LESSONS:WD_LESSONS):u.kind==='rd'?RD_LESSONS:LESSONS;
 const pic=w=>'<span class="pic">'+((w&&w.p)||'')+'</span>';
 const ukeys=u=>u.kind==='rd'?'<span class="pic">'+(u.ic||'📖')+'</span>':u.kind==='st'?'<span class="pic">'+(u.cv||'📚')+'</span>':u.kind==='ko'||u.kind==='wd'?'<span style="letter-spacing:.02em;font-size:.82em">'+u.kshow+'</span>':u.kind==='ma'?'<span class="en" style="letter-spacing:.02em">'+u.kshow+'</span>':u.kind==='ph'?'<span class="en">'+u.keys.map(k=>k[0]).join(' ')+'</span>':'<span class="hj">'+u.chars.map(c=>c.c).join('')+'</span>';
 
@@ -2202,7 +2203,8 @@ KOORDER.forEach(g=>GRADES[g].units.forEach(u=>{ u.speedQ=n=>{ const P=GRADES[u.g
 
 /* ---------- 마무리 평가 단원: 단원 몇 개를 묶어 배운 것을 한꺼번에 확인해요 ---------- */
 const REVGROUP={8:[2,2,2,2,2],72:[2,2,2,2,2],7:[2,2,2,2,2],101:[3,3,3],102:[2,2,2,2,2],103:[2,2,2,2,2],104:[3,2,2,2,2,2],201:[2,3],202:[2,3,2],203:[2],204:[2,2],205:[2,2],206:[2,2,2,3],301:[2,2,2,2,2],302:[2,2,2],303:[2,3],304:[3,3,3],305:[2,2,2,2,2],311:[2,2,2,2,2],312:[2,2,2,2,2],313:[2,2,2,2,2],314:[2,2,2,2,2]};
-const slotsOf=u=>u.rev||u.rel==='cho'?[0,1,'s']:SLOTS;
+/* 2026-12-14: 단원이 제 차시 칸을 들고 있으면 그것을 먼저 써요 (피노키오는 7차시) */
+const slotsOf=u=>u.slots?u.slots:u.rev||u.rel==='cho'?[0,1,'s']:SLOTS;
 /* ===== DATEPACE 2026-11-28: 오늘 낼 단계를 '날짜'로 정해요 =====
    지금까지는 '아직 안 한 것 중 맨 앞'을 냈어요. 그래서 한 번 밀리면 그 자리에 멈춰 있었어요.
    이제는 기준일에서 며칠 지났는지로 차례가 넘어가요. 끝냈는지는 보지 않아요.
@@ -2391,7 +2393,35 @@ const STB=[
   p:[['☀️💨','The sun and the wind met one day.','어느 날 해님과 바람이 만났어요.'],['💨💪','"I am stronger than you!" said the wind.','“내가 너보다 더 세!” 바람이 말했어요.'],['🚶🧥','A man walked by in a warm coat.','따뜻한 외투를 입은 사람이 지나갔어요.'],['☀️💨🧥','They tried to take off his coat.','둘은 그 외투를 벗겨 보기로 했어요.'],['💨💨','The wind blew and blew.','바람이 불고 또 불었어요.'],['🚶🧥','The man held his coat tight.','사람은 외투를 꽉 잡았어요.'],['☀️😊','Then the sun smiled warmly.','이번에는 해님이 따뜻하게 웃었어요.'],['🚶🥵','The man got very hot.','사람은 아주 더워졌어요.'],['🚶🧥⬇️','He took off his coat.','사람은 외투를 벗었어요.'],['☀️🏆','Warm and kind is stronger.','따뜻하고 다정한 쪽이 더 세요.']],
   w:'wind=바람=💨|coat=외투=🧥|strong=센=💪|hot=더운=🥵|smile=웃다=😊|walk=걷다=🚶',
   q:[['해님과 바람은 무엇을 겨루었나요?','누가 외투를 벗기는지','누가 빨리 달리는지','누가 높이 나는지'],['바람이 세게 불자 사람은 어떻게 했나요?','외투를 꽉 잡았어요','외투를 벗었어요','집으로 돌아갔어요'],['사람이 외투를 벗은 까닭은 무엇인가요?','해님이 따뜻하게 비춰서','바람이 불어서','비가 와서'],['이 이야기가 알려 주는 것은 무엇인가요?','따뜻하고 다정한 쪽이 더 세요','힘이 센 쪽이 늘 이겨요','큰 소리를 내야 이겨요']]}
-]]];
+]]
+,
+['이어지는 이야기','피노키오 한 이야기를 여섯 권에 나눠 읽어요','#C2703A',[
+ {t:'A Wooden Boy',kt:'나무 인형이 태어나요',cv:'🪆',
+  p:[['👴🧸','Geppetto makes toys.','제페토 할아버지는 장난감을 만들어요.'],['👴🪵','He has some wood.','할아버지에게 나무가 있어요.'],['👴🔨🪆','He makes a boy.','할아버지가 소년을 만들었어요.'],['🪆👀','The boy opens his eyes!','소년이 눈을 떴어요!'],['🪆🚶','"I can walk!"','"나 걸을 수 있어요!"'],['👴🪆❤️','Geppetto is happy.','할아버지는 기뻐요.'],['👴📕🪆','"Here is your book."','"여기 네 책이 있단다."'],['🪆📕🏫','"Go to school!"','"학교에 가렴!"'],['🪆👋👴','"Good bye!" says the boy.','"다녀올게요!" 소년이 말했어요.']],
+  w:'wood=나무=🪵|toy=장난감=🧸|boy=소년=🪆|eye=눈=👀|make=만들다=🔨|book=책=📕',
+  q:[['할아버지는 무엇으로 소년을 만들었나요?','🪵 나무','🧱 돌','🧵 천'],['소년이 처음 한 일은 무엇인가요?','👀 눈을 떴어요','😴 잠을 잤어요','🍚 밥을 먹었어요'],['할아버지가 준 것은 무엇인가요?','📕 책','🧢 모자','🪙 돈'],['할아버지는 어디에 가라고 했나요?','🏫 학교','🏞️ 공원','🏪 가게']]},
+ {t:'The Big Picture',kt:'커다란 그림',cv:'🎪',
+  p:[['🪆📕🏫','The boy walks to school.','소년이 학교로 걸어가요.'],['🖼️🎪','He sees a big picture.','큰 그림이 보여요.'],['🎵','He hears music.','음악이 들려요.'],['🪆👀','"I want to see it!"','"나도 보고 싶어!"'],['🎟️👦','A boy has tickets.','한 아이가 표를 가지고 있어요.'],['🪆💰','"I have no money."','"나는 돈이 없어."'],['🪆📕➡️','He gives his book.','소년이 책을 주었어요.'],['🪆🎟️😀','Now he has a ticket!','이제 표가 생겼어요!'],['🪆🎪','He goes to the show.','소년이 공연장으로 가요.']],
+  w:'school=학교=🏫|music=음악=🎵|ticket=표=🎟️|hear=듣다=👂|give=주다=🤲|picture=그림=🖼️',
+  q:[['소년은 어디로 가고 있었나요?','🏫 학교','🏠 집','🏪 가게'],['소년이 본 것은 무엇인가요?','🖼️ 큰 그림','🌈 무지개','🐕 강아지'],['표를 얻으려고 무엇을 주었나요?','📕 책','🧢 모자','👟 신발'],['소년에게 없었던 것은 무엇인가요?','💰 돈','📕 책','🦶 다리']]},
+ {t:'The Puppet Show',kt:'인형극 구경',cv:'🎭',
+  p:[['🪆🎪','The boy goes in.','소년이 안으로 들어가요.'],['🎭🎭','Puppets dance on the stage.','인형들이 무대에서 춤을 춰요.'],['🎭👀🪆','The puppets see him.','인형들이 소년을 보았어요.'],['🎭📣','"Our brother!" they shout.','"우리 형제야!" 인형들이 외쳤어요.'],['🪆🙌','The boy waves.','소년이 손을 흔들었어요.'],['🧔','A big man comes.','커다란 아저씨가 나왔어요.'],['🧔😠','He is angry.','아저씨는 화가 났어요.'],['🪆😨','The boy is afraid.','소년은 무서워요.'],['🧔👀🪆','The man looks at him.','아저씨가 소년을 쳐다봐요.']],
+  w:'stage=무대=🎭|dance=춤추다=💃|shout=외치다=📣|man=아저씨=🧔|angry=화난=😠|afraid=무서운=😨',
+  q:[['무대 위에서 인형들은 무엇을 했나요?','💃 춤을 췄어요','😴 잠을 잤어요','🍚 밥을 먹었어요'],['인형들은 소년을 뭐라고 불렀나요?','우리 형제','우리 선생님','우리 손님'],['나온 아저씨는 어땠나요?','😠 화가 났어요','😄 기뻤어요','😴 졸렸어요'],['소년의 기분은 어땠나요?','😨 무서웠어요','😋 배고팠어요','😆 신났어요']]},
+ {t:'Five Gold Coins',kt:'금화 다섯 닢',cv:'🪙',
+  p:[['🧔🪆','The man sees the boy.','아저씨가 소년을 보았어요.'],['🧔😄','Then he laughs!','그러더니 웃었어요!'],['🧔❤️','He is kind.','아저씨는 착해요.'],['🧔🪙','He gives five gold coins.','아저씨가 금화 다섯 닢을 주었어요.'],['🧔👴','"Take them to your father."','"아버지께 가져다드리렴."'],['🪆🪙😀','The boy is happy.','소년은 기뻐요.'],['🪆🏃🏠','He runs home.','소년이 집으로 달려가요.'],['🪆💭👴','"Father will be happy!"','"아버지가 기뻐하실 거야!"'],['🛣️🪆','He walks on the road.','소년이 길을 걸어가요.']],
+  w:'five=다섯=5️⃣|coin=동전=🪙|laugh=웃다=😄|kind=착한=❤️|father=아버지=👴|run=달리다=🏃',
+  q:[['아저씨는 무엇을 했나요?','😄 웃었어요','😭 울었어요','😴 잠들었어요'],['아저씨가 준 것은 무엇인가요?','🪙 금화 다섯 닢','📕 책 한 권','🎟️ 표 한 장'],['금화를 누구에게 주라고 했나요?','👴 아버지','🧑‍🏫 선생님','🧔 아저씨'],['금화를 받고 소년은 어떻게 했나요?','🏃 집으로 달려갔어요','😴 잠을 잤어요','🎪 다시 공연을 봤어요']]},
+ {t:'The Fox and the Cat',kt:'여우와 고양이',cv:'🦊',
+  p:[['🦊🪆','A fox meets the boy.','여우가 소년을 만났어요.'],['🐱🦊','A cat comes, too.','고양이도 왔어요.'],['🐱🤫','The cat says nothing.','고양이는 아무 말도 안 해요.'],['🦊🪙','"Five coins?" says the fox.','"다섯 닢?" 여우가 말했어요.'],['🦊💯','"We can make more!"','"우리가 더 많게 해 줄게!"'],['🪆🏠','"Go home, boy!"','"집으로 가, 소년아!"'],['🪆🦊🐱','But he goes with them.','그런데 소년은 둘을 따라갔어요.'],['🌲🌙','They walk in the dark.','셋은 어둠 속을 걸었어요.'],['🌲😨🪆','The boy is afraid again.','소년은 또 무서워요.']],
+  w:'fox=여우=🦊|cat=고양이=🐱|meet=만나다=🤝|more=더 많이=💯|home=집=🏠|dark=어둠=🌙',
+  q:[['소년을 만난 것은 누구인가요?','🦊 여우','🐶 강아지','🐰 토끼'],['여우는 금화를 어떻게 해 준다고 했나요?','더 많게 해 준다고','바로 가져간다고','버린다고'],['아무 말도 안 한 것은 누구인가요?','🐱 고양이','🦊 여우','🪆 소년'],['셋은 어디를 걸었나요?','🌙 어둠 속','🏖️ 바닷가','🏫 학교 안']]},
+ {t:'The Long Nose',kt:'길어진 코',cv:'👃',
+  p:[['🧚🪆','A fairy helps the boy.','요정이 소년을 도와주었어요.'],['🧚🥄','She gives him medicine.','요정이 약을 주었어요.'],['🪆🙅','"No!" says the boy.','"싫어요!" 소년이 말했어요.'],['🧚❓🪙','"Where are your coins?"','"네 금화는 어디 있니?"'],['🪆🤥','The boy tells a lie.','소년이 거짓말을 했어요.'],['👃⬆️','His nose gets long!','소년의 코가 길어졌어요!'],['🧚😊','The fairy smiles.','요정이 웃었어요.'],['🪆🏫📕','"I will go to school!"','"저 학교에 갈게요!"'],['🪆🏫😀','He is a good boy!','소년은 착한 아이가 되었어요!']],
+  w:'fairy=요정=🧚|medicine=약=🥄|lie=거짓말=🤥|nose=코=👃|long=긴=📏|tell=말하다=🗣️',
+  q:[['소년을 도와준 것은 누구인가요?','🧚 요정','🦊 여우','🧔 아저씨'],['요정이 준 것은 무엇인가요?','🥄 약','🍰 빵','📕 책'],['거짓말을 하자 무엇이 길어졌나요?','👃 코','👂 귀','🦵 다리'],['마지막에 소년은 무엇을 하겠다고 했나요?','🏫 학교에 가겠다고','🎪 공연을 보겠다고','🌲 숲에 가겠다고']]}
+]]
+];
 const STORDER=[], ST_LESSONS=[['동화 듣기','그림책을 넘기며 이야기를 듣고 문제를 풀어요'],['낱말 익히기','이야기에 나온 낱말을 그림과 소리로 익혀요'],['따라 쓰기','이야기 낱말을 손으로 써요'],['이야기 퀴즈','누가, 무엇을, 어떤 차례로 했는지 풀어요'],['놀이 한마당','게임으로 한 번 더 다져요']];
 STB.forEach((V,vi)=>{ const g=401+vi; STORDER.push(g);
   GRADES[g]={name:V[0],han:String(vi+1),step:(vi+1)+'단계',sub:V[1],color:V[2],subj:'story',units:V[3].map((S,k)=>{
@@ -2403,7 +2433,7 @@ STB.forEach((V,vi)=>{ const g=401+vi; STORDER.push(g);
       fact:()=>{ const w=RP(words); return RP([{q:w.p,a:w.en},{q:w.ko,a:w.en}]); }}; })}; });
 SUBJ.story={name:'영어 동화',sub:'그림책 읽어 주기와 이야기 퀴즈',mark:'동화',order:STORDER,color:'#2C6E8C'};
 STORDER.forEach(g=>ALLG.push(g));
-REVGROUP[401]=[2,2,2]; REVGROUP[402]=[2,2,2]; REVGROUP[403]=[2,2,2];
+REVGROUP[401]=[2,2,2]; REVGROUP[402]=[2,2,2]; REVGROUP[403]=[2,2,2]; REVGROUP[404]=[2,2,2];
 REV_LESSONS.story=[['낱말 평가','그림과 소리로 이야기 낱말을 확인해요'],['이야기 평가','이야기 내용과 문장을 확인해요']];
 /* ================= 낱말 탐험: 비슷한 말, 반대말, 소리가 같은 말, 헷갈리는 말 (낱말과 예문은 이 프로그램을 위해 새로 썼어요) =================
    비슷한 말·반대말: "낱말=짝 낱말=예문([ ] 안이 낱말 자리)"
@@ -13185,7 +13215,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-14 (1)';
+const APPBUILD = '2026-12-14 (2)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -13416,6 +13446,113 @@ const APPBUILD = '2026-12-14 (1)';
     pass(function(w){ return inG[head(w.p)]||''; },'닮은무리');
   }); });
   window.__picone={cut:cut,log:log,held:held};
+}catch(e){} })();
+</script>
+<script>
+/* ===== 피노키오(4단계)만 한 번에 3쪽씩 읽어요 · 2026-12-14 =====
+   서이가 한 차시에 아홉 쪽을 다 읽기는 벅차서, 읽기를 세 번으로 나눴어요.
+   1~3단계 동화는 한 글자도 건드리지 않아요. 차시 목록과 차시 칸을 단원이 직접
+   들고 있게 해서, 피노키오 단원만 7차시(읽기 ①②③ · 낱말 · 쓰기 · 퀴즈 · 놀이)가 돼요. */
+(function(){ try{
+if(typeof GRADES==='undefined'||!GRADES[404]||typeof stIntro!=='function') return;
+if(window.__P3) return; window.__P3=1;
+
+var CUT=3;
+var RL=[['이야기 읽기 ①','그림책 앞쪽 세 쪽을 듣고 문제를 풀어요'],
+        ['이야기 읽기 ②','가운데 세 쪽을 이어서 읽어요'],
+        ['이야기 읽기 ③','마지막 세 쪽을 읽고 이야기를 끝내요']];
+var REST=[['낱말 익히기','이야기에 나온 낱말을 그림과 소리로 익혀요'],
+          ['따라 쓰기','이야기 낱말을 손으로 써요'],
+          ['이야기 퀴즈','누가, 무엇을, 어떤 차례로 했는지 풀어요'],
+          ['놀이 한마당','게임으로 한 번 더 다져요']];
+
+/* 이 차시가 맡은 쪽이 어디부터 어디까지인지 (읽기 차시가 아니면 null) */
+function R3(u,l){
+  if(!u||!u.__p3||l==='s'||typeof l!=='number') return null;
+  if(l<0||l>=u.__p3) return null;
+  return {from:l*CUT, to:Math.min(u.pages.length,(l+1)*CUT)};
+}
+/* 새 차시 번호 → 예전 번호 (0 읽기, 1 낱말, 2 쓰기, 3 퀴즈, 4 놀이) */
+function OLD(u,l){
+  if(!u||!u.__p3||l==='s') return l;
+  return l<u.__p3 ? 0 : l-u.__p3+1;
+}
+
+/* 예전 번호로 그리는 동안, 완료 표시가 새 번호의 기록을 보도록 잠깐 맞춰 줘요 */
+function withProg(u,l,o,fn){
+  if(l===o||typeof prog!=='object'||!prog) return fn();
+  var pk=u.id+'-'+o, nk=u.id+'-'+l, had=prog[pk], hadIt=(pk in prog);
+  if(nk in prog) prog[pk]=prog[nk]; else delete prog[pk];
+  try{ return fn(); }
+  finally{ if(hadIt) prog[pk]=had; else delete prog[pk]; }
+}
+
+/* 그려진 화면의 단추들이 새 차시 번호를 가리키게 고쳐 줘요 */
+function fixGo(u,l,name){
+  try{
+    var ui=(typeof UNITS!=='undefined')?UNITS.indexOf(u):-1; if(ui<0) return;
+    ['book','quiz','lesson'].forEach(function(v){
+      document.querySelectorAll('[data-go^="'+v+':"]').forEach(function(b){
+        var p=(b.getAttribute('data-go')||'').split(':');
+        if(p.length===3&&+p[1]===ui) b.setAttribute('data-go',v+':'+ui+':'+l);
+      });
+    });
+    var h2=document.querySelector('.panel h2');
+    if(h2&&name) h2.textContent=(l+1)+'단계 '+name;
+  }catch(e){}
+}
+
+/* 1) 피노키오 단원에 차시 목록·차시 칸·도장을 달아 줘요 */
+GRADES[404].units.forEach(function(u){
+  if(u.rev) return;
+  var n=Math.ceil((u.pages||[]).length/CUT);
+  if(n<2) return;
+  u.__p3=n;
+  var ls=[]; for(var i=0;i<n;i++) ls.push(RL[i]||['이야기 읽기 '+(i+1),'이어서 세 쪽을 읽어요']);
+  u.lessons=ls.concat(REST);
+  u.slots=[]; for(var j=0;j<u.lessons.length;j++) u.slots.push(j); u.slots.push('s');
+  /* 도장은 차시마다 하나씩 + 마무리 한 칸이 필요해요.
+     이야기 낱말에서 더 뽑아 채우고, 그래도 모자라면 책 그림으로 채워요. */
+  var s=(u.seals||[]).filter(function(x){ return x&&x!=='★'; });
+  (u.words||[]).forEach(function(w){ if(s.indexOf(w.en)<0&&w.en.length<=6&&/^[a-z]+$/.test(w.en)) s.push(w.en); });
+  var FILL=['📖','🎀','🎉'];
+  while(s.length<u.lessons.length+1) s.push(FILL[(s.length)%FILL.length]);
+  u.seals=s.slice(0,u.lessons.length+1);
+});
+
+/* 2) 책 펼치기: 그 차시가 맡은 세 쪽만 펼쳐요 */
+var _bk=stBook;
+stBook=function(u,l){
+  var r=R3(u,l); if(!r) return _bk(u,l);
+  var all=u.pages;
+  u.pages=all.slice(r.from,r.to);
+  try{ return _bk(u,l); } finally{ u.pages=all; }
+};
+
+/* 3) 소개 화면: 예전 번호로 그린 뒤, 이름과 단추를 새 번호로 바로잡아요 */
+var _in=stIntro;
+stIntro=function(u,l){
+  if(!u||!u.__p3) return _in(u,l);
+  var r=R3(u,l), o=OLD(u,l), nm=(u.lessons&&u.lessons[l])?u.lessons[l][0]:'';
+  var all=u.pages, keep=u.lessons;
+  if(r) u.pages=all.slice(r.from,r.to);
+  delete u.lessons;                       /* 안쪽 함수는 예전 차시 이름을 쓰게 해요 */
+  try{ withProg(u,l,o,function(){ _in(u,o); }); }
+  finally{ u.pages=all; u.lessons=keep; }
+  fixGo(u,l,nm);
+};
+
+/* 4) 문제: 읽기 차시는 그 차시에서 읽은 쪽에서만 내요 */
+var _qz=stQuiz;
+stQuiz=function(u,l){
+  if(!u||!u.__p3) return _qz(u,l);
+  var r=R3(u,l), o=OLD(u,l);
+  if(!r) return _qz(u,o);
+  var all=u.pages;
+  u.pages=all.slice(r.from,r.to);
+  try{ return _qz(u,o); } finally{ u.pages=all; }
+};
+
 }catch(e){} })();
 </script>
 </body>
