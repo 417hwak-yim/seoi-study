@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="reading-updated" content="2026-12-15"><!-- 읽을거리(오늘의 왜·추천 도서) 마지막 업데이트 날짜 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3EAD6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E1A16" media="(prefers-color-scheme: dark)">
@@ -5574,6 +5575,8 @@ const RBSEQ=(()=>{ const P=RBOOKS.map((b,i)=>i).filter(i=>/파주/.test(RBOOKS[i
 const weekKey=k=>{ const [y,m,d]=k.split('-').map(Number), t=new Date(y,m-1,d); t.setDate(t.getDate()-(t.getDay()+6)%7); return dkey(t); };
 const weekLabel=k=>{ const [y,m,d]=weekKey(k).split('-').map(Number), e=new Date(y,m-1,d+6); return m+'월 '+d+'일~'+(e.getMonth()+1!==m?(e.getMonth()+1)+'월 ':'')+e.getDate()+'일'; };
 function bookOfDay(k){ const L=STATE.recLog=STATE.recLog||{}, tk=dkey(new Date()), wk=weekKey(k);
+  /* DAYREAD 2026-12-21: 12월 21일 주부터 이번 주의 책은 날짜로 정해요 (폰마다 고른 기록과 상관없이 어느 폰에서나 같은 책) */
+  { const [y,m,d]=wk.split('-').map(Number), t=Date.UTC(y,m-1,d); if(t>=Date.UTC(2026,11,21)&&RBSEQ.length){ const n=4+2*Math.round((t-Date.UTC(2026,10,2))/6048e5), L2=RBSEQ.length; return RBSEQ[((n%L2)+L2)%L2]; } }   /* 10월 4주는 한 권씩, 11월 2일 주부터 두 권씩 차례대로 */
   if(wk===weekKey(tk)) Object.keys(L).filter(d=>weekKey(d)===wk&&RBSKIP.has(L[d])).forEach(d=>delete L[d]);   /* 이번 주 책이 뺀 책이면 새 책으로 바꿔요 */
   const idx=id=>RBOOKS.findIndex(b=>b[3]===id);
   if(L[wk]&&idx(L[wk])>=0) return idx(L[wk]);
@@ -5614,6 +5617,7 @@ function UDONE(u,L){ const n=L.filter(l=>prog[u.id+'-'+l]).length, f=n===L.lengt
 function USUM(us,sl){ const t=us.length; return t?'<small class="usum">✅ '+us.filter(u=>UDONE(u,sl(u)).f).length+' / '+t+'단원 완료</small>':''; }
 const RB2='2026-11-02';
 function bookTwo(k,first){ const L=STATE.recLog=STATE.recLog||{}, tk=dkey(new Date()), wk=weekKey(k); if(wk<RB2||first<0) return -1;
+  { const [y,m,d]=wk.split('-').map(Number), t=Date.UTC(y,m-1,d); if(t>=Date.UTC(2026,11,21)&&RBSEQ.length){ const n=5+2*Math.round((t-Date.UTC(2026,10,2))/6048e5), L2=RBSEQ.length, j=RBSEQ[((n%L2)+L2)%L2]; return j===first?-1:j; } }   /* DAYREAD: 두 번째 책도 날짜로 */
   const [y,m,d]=wk.split('-').map(Number), k2=dkey(new Date(y,m-1,d+1)), idx=id=>RBOOKS.findIndex(b=>b[3]===id), one=RBOOKS[first][3];
   if(L[k2]&&L[k2]!==one&&idx(L[k2])>=0) return idx(L[k2]);
   if(wk!==weekKey(tk)) return -1;
@@ -6528,8 +6532,22 @@ const WHY=[
   p:[['기름과 물은 서로 잘 섞이지 않아요. 그래서 물로만은 기름때가 안 지워져요.','🛢️ 💧','안 섞이는 기름과 물'],
      ['비누 알갱이는 한쪽은 기름을, 한쪽은 물을 좋아해요. 기름때를 꼭 붙잡아요.','🧼 ➜ 🛢️ 💧','양쪽을 좋아해요'],
      ['붙잡힌 때가 물에 둥둥 떠서 씻겨 내려가요. 30초 동안 꼼꼼히 씻어요!','🚿 ➜ 🖐️','30초 손 씻기']],
-  q:['비누가 기름때를 지울 수 있는 까닭은 무엇일까요?','기름과 물을 모두 붙잡아서','물을 뜨겁게 해서','때를 녹여 먹어서','비누는 기름과 물을 함께 붙잡아 씻어 내요.']}
-
+  q:['비누가 기름때를 지울 수 있는 까닭은 무엇일까요?','기름과 물을 모두 붙잡아서','물을 뜨겁게 해서','때를 녹여 먹어서','비누는 기름과 물을 함께 붙잡아 씻어 내요.']},
+/* 2026-12-15 읽을거리 업데이트: 12월 16일~29일 (pin 날짜에만 나와요) */
+{"id":"nat15","pin":"2026-12-16","k":"nat","i":"⛄","t":"눈사람은 왜 녹을까요?","hook":"열심히 만든 눈사람이 며칠 뒤 작아졌어요. 어디로 간 걸까요?","hi":"⛄ ➜ ☀️ ➜ 💧","p":[["눈사람은 눈으로 만들었어요. 눈은 아주 작은 얼음이에요.","❄️ = 🧊","눈은 작은 얼음"],["햇볕이 비추고 날이 따뜻해지면 얼음이 녹아 물이 돼요.","☀️ + 🧊 ➜ 💧","따뜻하면 녹아요"],["그래서 눈사람이 조금씩 작아져요. 그늘에 만들면 더 오래 버텨요!","🌳⛄ 😊","그늘에선 오래가요"]],"q":["눈사람이 녹는 까닭은 무엇일까요?","날이 따뜻해져 얼음이 물이 되어서","눈사람이 걸어가서","바람이 먹어서","따뜻해지면 얼음이 녹아 물이 돼요."]},
+{"id":"life10","pin":"2026-12-17","k":"life","i":"🛷","t":"썰매는 왜 눈 위에서 잘 미끄러질까요?","hook":"흙 위에서는 꼼짝 않던 썰매가 눈 위에서는 쌩쌩 달려요!","hi":"🛷 + ❄️ ➜ 💨","p":[["썰매 바닥은 매끈매끈해요. 눈도 매끄러운 얼음 알갱이예요.","🛷 ✨ ❄️","둘 다 매끈해요"],["썰매가 지나가면 눈 위에 아주 얇은 물기가 생겨요. 물기가 미끄럼틀처럼 도와줘요.","🛷 ➜ 💧 얇은 물","얇은 물기가 생겨요"],["흙은 울퉁불퉁 거칠어서 썰매를 붙잡아요. 그래서 눈 위가 훨씬 잘 미끄러져요.","🟫 ✋ / ❄️ 💨","흙은 거칠어요"]],"q":["썰매가 눈 위에서 잘 미끄러지는 까닭은?","눈이 매끄럽고 얇은 물기가 생겨서","눈이 따뜻해서","썰매에 바퀴가 있어서","매끄러운 눈 위에 얇은 물기가 생겨 잘 미끄러져요."]},
+{"id":"life11","pin":"2026-12-18","k":"life","i":"🧤","t":"장갑을 끼면 왜 손이 따뜻할까요?","hook":"장갑 속에 난로가 들어 있는 것도 아닌데, 끼기만 하면 손이 따뜻해요.","hi":"✋🔥 + 🧤 ➜ 😊","p":[["우리 손은 스스로 따뜻한 기운을 만들어요.","✋ ♨️","손이 따뜻함을 만들어요"],["장갑을 끼면 그 따뜻함이 밖으로 도망가지 못해요. 장갑이 따뜻함을 꼭 안아 줘요.","🧤 🤗 ♨️","장갑이 따뜻함을 지켜요"],["장갑이 젖으면 덜 따뜻해요. 눈싸움 뒤에는 마른 장갑으로 바꿔 껴요!","💧🧤 ➜ 🧤✨","젖으면 바꿔 껴요"]],"q":["장갑을 끼면 손이 따뜻한 까닭은?","손에서 나온 따뜻함을 지켜 줘서","장갑이 불을 만들어서","장갑이 햇빛을 모아서","장갑은 손의 따뜻함이 도망가지 못하게 해요."]},
+{"id":"ani11","pin":"2026-12-19","k":"ani","i":"🐧","t":"펭귄은 왜 뒤뚱뒤뚱 걸을까요?","hook":"펭귄은 몸을 좌우로 흔들며 뒤뚱뒤뚱 걸어요. 넘어질 것 같은데 괜찮을까요?","hi":"🐧 ↔️ 🐧","p":[["펭귄은 다리가 짧고 발이 몸 아래에 붙어 있어요.","🐧 = 짧은 다리","다리가 짧아요"],["짧은 다리로 걸으려면 몸을 좌우로 흔드는 게 힘이 덜 들어요.","↔️ 😌","흔들면 힘이 덜 들어요"],["대신 물속에서는 쌩쌩! 날개를 지느러미처럼 쓰는 헤엄 선수예요.","🌊🐧💨","물속에선 헤엄 선수"]],"q":["펭귄이 뒤뚱뒤뚱 걷는 까닭은?","다리가 짧아 흔들며 걸으면 힘이 덜 들어서","춤을 좋아해서","발이 아파서","짧은 다리로는 몸을 흔드는 게 힘이 덜 들어요."]},
+{"id":"ani12","pin":"2026-12-20","k":"ani","i":"🐿️","t":"다람쥐는 겨울에 무엇을 먹을까요?","hook":"눈이 덮이면 도토리도 열매도 안 보여요. 다람쥐는 배고프지 않을까요?","hi":"🌰 ➜ 🕳️ ➜ 😴","p":[["가을에 다람쥐는 도토리와 밤을 부지런히 모아요.","🐿️ 🌰🌰🌰","가을에 열매를 모아요"],["모은 열매를 땅속 굴에 숨겨 두어요. 겨울 도시락이에요!","🕳️ 🌰 🍱","굴에 숨겨 둬요"],["겨울엔 굴에서 쿨쿨 자다가, 가끔 깨어 숨겨 둔 열매를 먹어요.","😴 ➜ 🌰 ➜ 😴","가끔 깨어 먹어요"]],"q":["다람쥐는 겨울에 무엇을 먹을까요?","가을에 숨겨 둔 열매","눈송이","고드름","가을에 굴에 모아 둔 도토리와 밤을 먹어요."]},
+{"id":"nat16","pin":"2026-12-21","k":"nat","i":"🌙","t":"동지에는 왜 밤이 가장 길까요?","hook":"오늘은 동지! 일 년 중 밤이 가장 긴 날이래요.","hi":"☀️⬇️ 🌙⬆️","p":[["겨울이 되면 해가 하늘 낮은 곳으로 다녀요.","☀️ ⬇️","해가 낮게 다녀요"],["해가 낮게 다니면 늦게 뜨고 일찍 져요. 그래서 밤이 길어져요.","🌅 늦게 / 🌇 일찍","밤이 길어져요"],["동지가 지나면 낮이 조금씩 길어져요. 동지에는 팥죽을 먹어요!","🥣 😋","동지엔 팥죽"]],"q":["동지는 어떤 날일까요?","일 년 중 밤이 가장 긴 날","낮이 가장 긴 날","비가 가장 많이 오는 날","동지는 밤이 가장 길고, 다음 날부터 낮이 길어져요."]},
+{"id":"ani13","pin":"2026-12-22","k":"ani","i":"🐻‍❄️","t":"북극곰은 왜 하얄까요?","hook":"북극곰은 눈처럼 하얘요. 그런데 사실 털이 투명하대요!","hi":"🐻‍❄️ ❄️","p":[["북극곰 털은 속이 빈 투명한 털이에요.","🫧 털","털은 투명해요"],["투명한 털에 햇빛이 이리저리 튕겨서 하얗게 보여요. 눈이 하얀 것과 같아요.","☀️ ↩️ ⬜","빛이 튕겨 하얘요"],["하얀 눈밭에서 하얀 몸은 잘 안 보여서 사냥할 때 좋아요.","❄️🐻‍❄️ 👀?","눈밭에서 숨기 좋아요"]],"q":["북극곰이 하얗게 보이는 까닭은?","투명한 털에 빛이 튕겨서","하얀 물감을 발라서","눈을 많이 먹어서","투명한 털에 햇빛이 이리저리 튕겨 하얗게 보여요."]},
+{"id":"life12","pin":"2026-12-23","k":"life","i":"♨️","t":"뜨거운 물에서는 왜 김이 날까요?","hook":"코코아를 타면 컵 위로 하얀 김이 모락모락 올라와요.","hi":"☕ ➜ ♨️","p":[["뜨거운 물은 조금씩 날아올라 눈에 안 보이는 수증기가 돼요.","☕ ➜ 👻 수증기","안 보이는 수증기"],["수증기가 차가운 공기를 만나면 아주 작은 물방울로 바뀌어요.","👻 + 🥶 ➜ 💧","작은 물방울이 돼요"],["그 작은 물방울이 모여 하얀 김으로 보여요. 뜨거우니 조심조심 마셔요!","♨️ 😮‍💨","하얀 김이에요"]],"q":["하얀 김은 무엇일까요?","아주 작은 물방울","연기","구름 솜","수증기가 식어 생긴 작은 물방울이 김으로 보여요."]},
+{"id":"ani14","pin":"2026-12-24","k":"ani","i":"🦌","t":"순록은 어떤 동물일까요?","hook":"산타 썰매를 끄는 동물로 유명한 순록! 정말 있는 동물일까요?","hi":"🦌 ❄️","p":[["순록은 아주 추운 북쪽 나라에 사는 진짜 동물이에요.","🦌 🏔️❄️","추운 곳에 살아요"],["털이 두꺼워서 추위를 잘 견디고, 넓은 발굽으로 눈 위를 잘 걸어요.","🧥 + 🦶","두꺼운 털, 넓은 발"],["순록은 엄마도 아빠도 모두 뿔이 있어요!","🦌🦌 뿔뿔","모두 뿔이 있어요"]],"q":["순록에 대해 맞는 말은?","엄마 순록도 뿔이 있어요","더운 사막에 살아요","하늘을 날 수 있어요","순록은 엄마와 아빠 모두 뿔이 나요."]},
+{"id":"life13","pin":"2026-12-25","k":"life","i":"🔔","t":"종은 왜 땡땡 울릴까요?","hook":"크리스마스 종이 딸랑딸랑, 땡땡! 종은 어떻게 소리를 낼까요?","hi":"🔔 〰️ 👂","p":[["종을 치면 종이 바르르 떨려요.","🔨🔔 〰️","종이 떨려요"],["떨림이 공기를 흔들어 우리 귀까지 와요. 그게 소리예요.","〰️〰️ ➜ 👂","공기를 타고 와요"],["종을 손으로 꽉 잡으면 떨림이 멈춰서 소리도 멈춰요.","✋🔔 🤫","잡으면 멈춰요"]],"q":["종을 손으로 꽉 잡으면 어떻게 될까요?","떨림이 멈춰 소리도 멈춰요","소리가 더 커져요","종이 녹아요","소리는 떨림이라서 떨림이 멈추면 소리도 멈춰요."]},
+{"id":"body11","pin":"2026-12-26","k":"body","i":"👄","t":"겨울에는 왜 입술이 틀까요?","hook":"겨울만 되면 입술이 까칠까칠, 갈라져서 따끔해요.","hi":"🌬️ ➜ 👄💥","p":[["겨울 공기는 바싹 말라 있어요. 입술의 물기를 쏙쏙 빼앗아 가요.","🌬️ 💧➜","공기가 물기를 빼앗아요"],["입술은 아주 얇아서 금방 말라 갈라져요.","👄 얇아요","입술은 얇아요"],["입술에 침을 바르면 더 말라요. 립밤을 바르고 물을 자주 마셔요!","💄 + 🥤","립밤과 물"]],"q":["입술이 틀 때 좋은 방법은?","립밤을 바르고 물을 마셔요","침을 자주 발라요","입술을 뜯어요","침은 마르면서 입술을 더 마르게 해요. 립밤과 물이 좋아요."]},
+{"id":"life14","pin":"2026-12-27","k":"life","i":"🎆","t":"불꽃놀이는 왜 색깔이 여러 가지일까요?","hook":"펑! 펑! 빨강, 초록, 파랑 불꽃이 밤하늘에 피어요.","hi":"🎆 🔴🟢🔵","p":[["폭죽 속에는 여러 가지 금속 가루가 들어 있어요.","🎆 = 🧪","금속 가루가 있어요"],["금속은 뜨거워지면 저마다 다른 색 빛을 내요. 어떤 건 빨강, 어떤 건 초록!","🔥 ➜ 🔴🟢🔵","다른 색 빛을 내요"],["불꽃놀이는 꼭 멀리서, 어른과 함께 봐요!","👨‍👩‍👧 👀 🎆","멀리서 어른과 함께"]],"q":["불꽃놀이 색이 여러 가지인 까닭은?","폭죽 속 금속마다 내는 빛 색이 달라서","하늘에 색칠을 해서","달빛이 비쳐서","금속은 뜨거워지면 저마다 다른 색 빛을 내요."]},
+{"id":"life15","pin":"2026-12-28","k":"life","i":"🥣","t":"새해에는 왜 떡국을 먹을까요?","hook":"설날 아침, 하얀 떡국 한 그릇! 왜 떡국을 먹을까요?","hi":"🥣 ➜ 🎂+1","p":[["떡국의 하얀 떡은 깨끗하게 새로 시작하자는 뜻이에요.","⬜ 🌅","깨끗한 새 시작"],["길쭉한 가래떡은 오래오래 건강하게 살라는 뜻이에요.","〰️ 떡 = 💪","오래 건강하게"],["동그랗게 썬 떡은 옛날 동전을 닮아서 부자 되라는 뜻도 있대요.","⚪ = 🪙","동전 모양"]],"q":["떡국의 하얀 떡에 담긴 뜻은?","깨끗하게 새로 시작하자","밥을 많이 먹자","잠을 많이 자자","하얀 떡은 깨끗한 새 출발을 뜻해요."]},
+{"id":"nat17","pin":"2026-12-29","k":"nat","i":"👣","t":"눈 위에는 왜 발자국이 남을까요?","hook":"눈밭을 걸으면 내 발자국이 쏙쏙 찍혀요. 흙길엔 잘 안 남는데 말이에요.","hi":"👢 + ❄️ ➜ 👣","p":[["갓 내린 눈은 사이사이 공기가 많아서 푹신해요.","❄️🫧❄️","눈 사이에 공기"],["발로 밟으면 공기가 빠지고 눈이 꾹 눌려 모양이 남아요.","👢 ⬇️ 👣","꾹 눌려 남아요"],["눈 위 발자국을 보면 어떤 동물이 지나갔는지도 알 수 있어요!","🐾 🐰🦊?","동물 발자국 찾기"]],"q":["눈 위에 발자국이 잘 남는 까닭은?","푹신한 눈이 밟히면 꾹 눌려서","눈이 발을 좋아해서","눈이 따뜻해서","눈 사이 공기가 빠지며 눌린 모양이 그대로 남아요."]}
 ];
 const WHYORD=['sky1','nat5','body1','ani1','sky4','life1','sky2','nat6','body2','ani2','sky5','nat1','body3','nat7','nat2','ani3','sky6','life2','sky3','nat8','body4','ani4','nat9','nat3','life3','body5','nat4','ani5','ani6','nat10','body6','life4','ani7','sky7','nat11','life5','body7','ani8','life6','body8','life7','nat12','body9','ani9','sky8','life8','nat13','ani10','body10','life9','nat14'];
 { const wo=x=>{ const i=WHYORD.indexOf(x.id); return i<0?999:i; }; WHY.sort((a,b)=>wo(a)-wo(b)); }   /* 2026-11-20: 차례표에 없는 새 글은 맨 뒤로 (예전에는 맨 앞으로 와서 차례가 하루씩 밀렸어요) */   /* 날씨·계절 이야기를 사이사이에 넣었어요 (10월 17일 안개) */
@@ -6547,6 +6565,8 @@ const WHYCFG={big:true,after:'today',sk:'seoi-hanja-view'};
   const todayW=()=>{ const n=new Date(), pk=n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate(), pin=W.find(x=>x.pin===pk); if(pin) return pin;   /* 2026-11-04: pin 날짜가 정해진 글은 그날 나오고, 돌아가는 차례에는 끼지 않아요 */
     const RW=W.filter(x=>!x.pin), d=Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-day0)/864e5);
     const i0=((d%RW.length)+RW.length)%RW.length, base=RW[i0];
+  /* DAYREAD 2026-12-16: 12월 16일부터는 날마다 준비된 글을 그대로 내요. 안 읽은 글을 다시 꺼내 오지 않아요 (어느 폰에서나 같은 글) */
+  if(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())>=Date.UTC(2026,11,16)) return base;
   /* WHYLOCK 2026-11-22: 오늘 글은 하루 동안 그대로예요. 읽으면 ✅ 완료로 남고, 새 글은 내일 나와요 */
   try{ const L=STATE&&STATE.whyDay; if(L&&L.d===pk){ const f=RW.find(x=>x.id===L.id); if(f) return f; } }catch(e){}
   /* 그날 글을 처음 고를 때만: 차례가 이미 읽은 글이면 아직 안 읽은 글로 넘어가요 */
@@ -13232,7 +13252,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-15 (6)';
+const APPBUILD = '2026-12-15 (7)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -13839,6 +13859,46 @@ stQuiz=function(u,l){
 </script>
 <!-- ===== 지금 쓰는 영어 목소리 표시 끝 ===== -->
 <!-- ===== 또렷하게 읽기 (2026-12-15) 시작 ===== -->
+<!-- ===== 영어 소리 또렷하게 (TTSCLEAR 2026-12-15) 시작 ===== -->
+<script>
+/* TTSCLEAR 2026-12-15: 「점검 페이지에서는 behind 가 또렷한데 공부방에서만 브하인드로 들려요」
+   서이 공부방에만 있던 차이: 화면을 누르는 순간(pointerdown) 효과음용 소리 장치(AudioContext)를
+   처음 만들거나 깨우고, 바로 이어서 영어를 읽어요. 첫 음절이 나오는 때와 소리 장치가 열리는 때가 겹쳐요.
+   (빠르기 0.70 차이는 아래 WORDRATE 에서 따로 고쳤어요)
+   고침: 영어를 읽을 때 방금(0.3초 안) 소리 장치가 열렸거나 깨었으면, 자리 잡은 뒤에 읽어요.
+   읽는 동안에는 「소리 안 날 때 알림」이 소리 장치를 새로 만들지 않아요. 나머지는 원래 say() 그대로예요.
+   끄려면 localStorage.setItem('ttsclear','off') */
+(function(){
+  try{ if(localStorage.getItem('ttsclear')==='off') return; }catch(e){}
+
+  if(window.__ttsClear||typeof speechSynthesis==='undefined'||typeof say!=='function') return; window.__ttsClear=1;
+  var lastAC=0, QUIET=0;
+  /* 소리 장치가 새로 만들어지거나 깨어난 때를 적어 둬요 */
+  try{ var C=window.AudioContext||window.webkitAudioContext;
+    if(C){ var W=function(){
+        /* 「소리 안 날 때 알림」의 살펴보기(ctxCheck)는 영어를 읽는 동안에는 소리 장치를 새로 만들지 않아요 */
+        try{ if(Date.now()<QUIET&&/ctxCheck/.test(String((new Error()).stack||''))) return {state:'running',resume:function(){ return Promise.resolve(); },close:function(){ return Promise.resolve(); }}; }catch(e){}
+        lastAC=Date.now(); return new C(); };
+      W.prototype=C.prototype; window.AudioContext=W; window.webkitAudioContext=W; } }catch(e){}
+  try{ var BP=(window.BaseAudioContext||window.AudioContext).prototype, r0=BP.resume;
+    if(r0) BP.resume=function(){ try{ if(this.state==='suspended') lastAC=Date.now(); }catch(e){} return r0.apply(this,arguments); }; }catch(e){}
+  var plainEn=function(s){ return /[A-Za-z]/.test(s)&&!/[^\x00-\x7F‘’“”…–—]/.test(s); };
+  window.__ttsClearState=function(){ return {lastAC:lastAC,QUIET:QUIET}; };
+
+  var _say=say;
+  say=function(t){
+    try{
+      var s=String(t==null?'':t);
+      if(!canSpeak||!s.trim()||!plainEn(s)) return _say.apply(this,arguments);
+      QUIET=Date.now()+2500+s.length*90;
+      var wait=lastAC+300-Date.now(), self=this, args=arguments;
+      if(wait>0){ var n0=SAYN; setTimeout(function(){ if(SAYN===n0) _say.apply(self,args); },wait); return; }
+    }catch(e){}
+    return _say.apply(this,arguments);
+  };
+})();
+</script>
+<!-- ===== 영어 소리 또렷하게 끝 ===== -->
 <script>
 /* ===== 🔤 또렷하게 읽기 (두 공부방, 2026-12-15) =====
    behind 를 「브하인드」처럼 읽는다는 말을 듣고 목소리를 여러 번 바꿔 봤지만,
@@ -13880,6 +13940,62 @@ stQuiz=function(u,l){
 })();
 </script>
 <!-- ===== 또렷하게 읽기 끝 ===== -->
+<!-- ===== 어느 폰에서나 같은 오늘의 학습 (PCSYNC 2026-12-15) 시작 ===== -->
+<script>
+/* PCSYNC 2026-12-15: 「서이 폰과 엄마 폰의 오늘의 학습이 조금씩 달라요」
+   까닭: 기준(PCFIX)을 한 번 맞춘 뒤로는 폰마다 '몇 번째 단계'라는 숫자(STATE.pace)를 저장해 두고
+   날마다 그 숫자에서 이어 셌어요. 그 뒤에 단원·단계를 더하면(12/14 피노키오 7차시 등)
+   예전에 맞춘 폰은 옛 번호를, 새로 연 폰은 새 번호를 써서 서로 어긋났어요.
+   또 끝에 닿으면 숫자가 멈춘 채 저장돼서, 나중에 자료를 더해도 그 폰만 그 자리에 남았어요.
+   고침: 오늘의 단계를 언제나 '코드에 적힌 기준(단원 이름표+단계)과 기준 날짜'에서 새로 세요.
+   원래 PCPICK 은 그대로 부르고(감싸기), 부르기 전에 그 폰의 저장값만 맞춰요. */
+(function(){
+  if(window.__pcSync) return; window.__pcSync=1;
+  if(typeof PCPICK!=='function'||typeof PCFIX==='undefined'||!PCFIX||!PCFIX.p) return;
+  var _pp=PCPICK;
+  PCPICK=function(k,seq){
+    try{
+      var v=PCFIX.p[k], tk=dkey(new Date());
+      if(v&&seq&&seq.length&&tk>=PACEFROM&&typeof STATE==='object'&&STATE){
+        var i0=seq.findIndex(function(c){ return c.u.id===v[0]&&String(c.l)===String(v[1]); });
+        if(i0>=0){
+          var i=i0+PCWD(PCDAY(PCFIX.d),PCNOW()); if(i>=seq.length) i=seq.length-1; if(i<0) i=0;
+          STATE.pace=STATE.pace||{}; var P=STATE.pace[k];
+          if(!P||P.d!==tk||P.i!==i){ STATE.pace[k]={d:tk,i:i}; try{ saveLocal(); }catch(e){} }
+        }
+      }
+    }catch(e){}
+    return _pp.apply(this,arguments);
+  };
+})();
+</script>
+<!-- ===== 어느 폰에서나 같은 오늘의 학습 끝 ===== -->
+<!-- ===== 서이 낱말 읽기 빠르기 맞추기 (WORDRATE 2026-12-15) 시작 ===== -->
+<script>
+/* WORDRATE 2026-12-15: 「behind 를 브하인드처럼 읽어요」 — 서이 앱에서 찾은 차이
+   소리를 내기 직전(speechSynthesis.speak)에 넘어가는 값을 가로채 보니, 낱말 하나(behind)의 빠르기가
+   점검 페이지의 0.85 가 아니라 0.697 이었어요. say() 가 0.82 로 정한 뒤 「🔊 영어 목소리 고르기」 층이
+   기본 빠르기(보통=0.85)를 한 번 더 곱했기 때문이에요 (0.82 × 0.85 = 0.697). 느리게 늘어진 첫 음절이 「브」처럼 들려요.
+   고침: 영어 낱말 한두 개만 읽을 때는, 목소리 층이 곱한 뒤 결과가 「보통」에서 0.85 가 되도록 맞춰요.
+   (느리게·빠르게를 고르면 그 비율대로 바뀌어요.) 문장·한국어·목소리 시험 소리는 건드리지 않아요.
+   끄려면 localStorage.setItem('wordrate','off') */
+(function(){
+  if(window.__wordRate||typeof speechSynthesis==='undefined') return; window.__wordRate=1;
+  try{ if(localStorage.getItem('wordrate')==='off') return; }catch(e){}
+  var _s=speechSynthesis.speak;
+  speechSynthesis.speak=function(u){
+    try{
+      if(u&&!u._tv&&/^en/i.test(String(u.lang||(u.voice&&u.voice.lang)||'en'))){
+        var t=String(u.text||'').trim();
+        if(/^[A-Za-z][A-Za-z'\-]{2,}( [A-Za-z][A-Za-z'\-]*)?[.!?]?$/.test(t)){ u.rate=1;   /* 목소리 층이 보통(0.85)을 곱해 0.85 가 돼요 */
+          if(/\.$/.test(t)) try{ u.text=t.slice(0,-1); }catch(e){} }   /* 낱말 끝의 마침표도 점검 페이지처럼 빼요 */
+      }
+    }catch(e){}
+    return _s.apply(speechSynthesis,arguments);
+  };
+})();
+</script>
+<!-- ===== 서이 낱말 읽기 빠르기 맞추기 끝 ===== -->
 </body>
 
 </html>
