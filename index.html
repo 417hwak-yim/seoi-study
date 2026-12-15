@@ -13232,7 +13232,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-15 (3)';
+const APPBUILD = '2026-12-15 (4)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -13673,10 +13673,68 @@ stQuiz=function(u,l){
   }
   if (typeof start === 'function') { const _s = start; start = function () { const r = _s.apply(this, arguments); try { setTimeout(deco, 0); } catch (e) {} return r; }; }
   if (typeof window.__rrCard === 'function') { const _c = window.__rrCard; window.__rrCard = function () { const r = _c.apply(this, arguments); try { deco(); } catch (e) {} return r; }; }
+  /* 2026-12-15 (5): 오늘 마무리 복습을 '이미' 끝낸 뒤에 새 파일을 받으면,
+     끝냈다는 신호(__rrFin)가 다시 오지 않아 도장이 안 생겼어요.
+     그래서 열 때 한 번 살펴보고, 끝낸 날인데 도장이 없으면 채워 줘요. */
+  function catchUp() {
+    try {
+      const k = tk();
+      if (STATE.rrfin !== k) return;        /* 오늘 마무리 복습을 끝낸 날만 */
+      if (box()[k]) return;                  /* 이미 도장이 있으면 그대로 */
+      give(1);
+      try { deco(); } catch (e) {}
+    } catch (e) {}
+  }
+  window.__rrCatchUp = catchUp;
+  setTimeout(catchUp, 900);
   setTimeout(deco, 1200);
 })();
 </script>
 <!-- ===== 마무리 복습 도장 끝 ===== -->
+<!-- ===== 지금 쓰는 영어 목소리 표시 (2026-12-15) 시작 ===== -->
+<script>
+/* ===== 🔊 「영어 목소리 고르기」에 지금 쓰는 목소리를 표시해요 (2026-12-15) =====
+   「저절로 고르기」 상태에서는 어느 목소리로 읽고 있는지 보이지 않아서,
+   발음이 이상해도 무엇을 바꿔야 할지 알 수 없었어요.
+   이제 지금 읽고 있는 목소리에 「지금 이 목소리」 딱지를 붙여요. */
+(function () {
+  if (typeof window.__voicePick !== 'function' || typeof pickVoice !== 'function') return;
+  if (window.__vNow) return; window.__vNow = 1;
+  const css = document.createElement('style');
+  css.textContent = '#vcpick .vnow{display:inline-block;font-size:.74rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#FFF0CC;color:#8A5A00;margin-right:4px}'
+    + '#vcpick .vrow.now{border-color:#F3B13B;background:#FFFCF4}'
+    + '#vcpick .vtip{margin:10px 0 0;padding:10px 12px;background:#F6F1E6;border-radius:12px;font-size:.86rem;line-height:1.55;color:#4a4335}';
+  document.head.appendChild(css);
+  function mark() {
+    try {
+      const el = document.getElementById('vcpick'); if (!el) return;
+      const v = pickVoice('en-US'); if (!v) return;
+      const nm = v.name;
+      el.querySelectorAll('.vrow').forEach(r => {
+        const b = r.querySelector('b'); if (!b) return;
+        const t = b.textContent.replace(/^✅\s*/, '').trim();
+        r.classList.toggle('now', t === nm);
+        if (t === nm && !r.querySelector('.vnow')) b.insertAdjacentHTML('afterbegin', '<span class="vnow">지금 이 목소리</span>');
+      });
+      const list = el.querySelector('.vlist');
+      if (list && !el.querySelector('.vtip')) list.insertAdjacentHTML('afterend',
+        '<p class="vtip">▶ 를 눌러 하나씩 들어 보세요. 예문 끝이 <b>“The cat is behind the door.”</b> 예요.<br>또렷하게 들리는 목소리에서 <b>이 목소리로</b> 를 누르면, 공부방의 모든 영어 소리가 그 목소리로 바뀌어요.</p>');
+    } catch (e) {}
+  }
+  const _o = window.__voicePick;
+  window.__voicePick = function () {
+    const r = _o.apply(this, arguments);
+    try { for (const ms of [60, 300, 900, 2600]) setTimeout(mark, ms); } catch (e) {}
+    return r;
+  };
+  /* 목소리를 고르거나 되돌린 뒤 다시 그려질 때도 표시를 붙여요 */
+  try {
+    const mo = new MutationObserver(() => { if (document.getElementById('vcpick')) mark(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+})();
+</script>
+<!-- ===== 지금 쓰는 영어 목소리 표시 끝 ===== -->
 </body>
 
 </html>
