@@ -13232,7 +13232,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-15 (4)';
+const APPBUILD = '2026-12-15 (5)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -13721,10 +13721,113 @@ stQuiz=function(u,l){
         '<p class="vtip">▶ 를 눌러 하나씩 들어 보세요. 예문 끝이 <b>“The cat is behind the door.”</b> 예요.<br>또렷하게 들리는 목소리에서 <b>이 목소리로</b> 를 누르면, 공부방의 모든 영어 소리가 그 목소리로 바뀌어요.</p>');
     } catch (e) {}
   }
+  /* 2026-12-15 (6): 목소리마다 '낱말 하나'를 학습 화면과 똑같은 조건으로 들어 봐요.
+     기존 ▶ 는 문장을 읽어 줘서 목소리 성격을 견주기 좋지만, 영어는 문장 안의
+     기능어를 흐려 발음해서 behind 같은 낱말의 또렷함은 가릴 수 없었어요. */
+  const WORDS = ['behind', 'about', 'between', 'because'];
+  let wi = 0;
+  /* 저장값(en-voice)은 건드리지 않아요. 연달아 누르면 고르지도 않은 목소리가
+     저장값에 남는 일이 있었어요. 대신 학습 화면과 똑같은 조건으로 직접 읽어요.
+     _plain·_tv 는 '목소리·빠르기를 이미 정해 두었다'는 표시라, 바깥 층이 덧칠하지 않아요. */
+  function sayWord(v) {
+    const w = WORDS[wi % WORDS.length];
+    let m = 1; try { const r = +localStorage.getItem('en-rate'); if (r > 0) m = r; } catch (e) {}
+    const rate = .85 * (typeof sayRate === 'function' ? sayRate() : 1) * m;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const go = () => {
+      try {
+        const u = new SpeechSynthesisUtterance(w);
+        u.lang = v.lang || 'en-US'; u.rate = Math.max(.4, Math.min(1.6, rate)); u.pitch = 1;
+        u._plain = 1; u._tv = 1;
+        /* 목소리 넣기가 실패해도 소리는 나야 해요 */
+        try { u.voice = v; } catch (e) {}
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    };
+    if (typeof ISAND !== 'undefined' && ISAND) setTimeout(go, 130); else go();
+  }
+  /* 2026-12-15 (6): 「폰이 알아서 고름」 — 목소리를 아예 지정하지 않는 쪽이에요.
+     안드로이드는 목소리를 지정하지 않으면 시스템 TTS의 기본 목소리로 읽는데,
+     그것이 목록 맨 앞의 목소리와 다를 수 있어요. 점검 페이지가 또렷하게 들렸던
+     까닭도 목소리를 지정하지 않았기 때문일 수 있어요. */
+  const NOV = 'en-novoice';
+  const isNoV = () => { try { return localStorage.getItem(NOV) === '1'; } catch (e) { return false; } };
+  try {
+    const _pv2 = pickVoice;
+    pickVoice = function (lang) { if (isNoV() && /^en/i.test(lang || '')) return null; return _pv2.apply(this, arguments); };
+  } catch (e) {}
+  function sayPlain() {
+    const w = WORDS[wi % WORDS.length];
+    let m = 1; try { const r = +localStorage.getItem('en-rate'); if (r > 0) m = r; } catch (e) {}
+    const rate = .85 * (typeof sayRate === 'function' ? sayRate() : 1) * m;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const go = () => { try {
+      const u = new SpeechSynthesisUtterance(w);
+      u.lang = 'en-US'; u.rate = Math.max(.4, Math.min(1.6, rate)); u.pitch = 1;
+      u._plain = 1; u._tv = 1;          /* 목소리를 지정하지 않아요 */
+      speechSynthesis.speak(u);
+    } catch (e) {} };
+    if (typeof ISAND !== 'undefined' && ISAND) setTimeout(go, 130); else go();
+  }
+  function addNoVoiceRow() {
+    try {
+      const el = document.getElementById('vcpick'); if (!el) return;
+      const list = el.querySelector('.vlist'); if (!list || el.querySelector('.vrow.nov')) return;
+      const on = isNoV();
+      list.insertAdjacentHTML('afterbegin',
+        '<div class="vrow nov' + (on ? ' on' : '') + '"><span><b>' + (on ? '✅ ' : '') + '폰이 알아서 고름</b>'
+        + '<small>목소리를 정해 주지 않아요 · 폰의 기본 목소리</small></span>'
+        + '<button type="button" data-nt="1">▶ 듣기</button>'
+        + '<button type="button" data-nw="1" style="border-color:#F3B13B;background:#FFF8EC">🔤 낱말</button>'
+        + '<button type="button" class="pick" data-np="1">' + (on ? '고름' : '이걸로') + '</button></div>');
+      const r = el.querySelector('.vrow.nov');
+      r.querySelector('[data-nt]').onclick = ev => { ev.preventDefault(); ev.stopPropagation();
+        try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Hello! I have a red ball. Cat, dog, apple.'); u.lang = 'en-US'; u.rate = .82; u._plain = 1; u._tv = 1; setTimeout(() => speechSynthesis.speak(u), 90); } catch (e) {} };
+      r.querySelector('[data-nw]').onclick = ev => { ev.preventDefault(); ev.stopPropagation(); sayPlain(); };
+      r.querySelector('[data-np]').onclick = ev => { ev.preventDefault(); ev.stopPropagation();
+        try { localStorage.setItem(NOV, '1'); localStorage.removeItem('en-voice'); } catch (e) {}
+        sayPlain();
+        const c = el.querySelector('[data-a="close"]'); if (c) { c.click(); setTimeout(() => { try { window.__voicePick(); } catch (e) {} }, 120); } };
+      /* 다른 목소리를 고르면 「폰이 알아서」는 꺼져요 */
+      el.querySelectorAll('[data-p]').forEach(b => { if (b.dataset.nvHooked) return; b.dataset.nvHooked = '1';
+        b.addEventListener('click', () => { try { localStorage.removeItem(NOV); } catch (e) {} }, true); });
+      const a = el.querySelector('[data-a="auto"]');
+      if (a && !a.dataset.nvHooked) { a.dataset.nvHooked = '1'; a.addEventListener('click', () => { try { localStorage.removeItem(NOV); } catch (e) {} }, true); }
+    } catch (e) {}
+  }
+  function addWordBtns() {
+    try {
+      const el = document.getElementById('vcpick'); if (!el) return;
+      const list = typeof window.__vcList === 'function' ? window.__vcList() : null;
+      el.querySelectorAll('.vrow').forEach(r => {
+        if (r.querySelector('[data-w]')) return;
+        const b = r.querySelector('b'); if (!b) return;
+        const nm = b.textContent.replace(/^지금 이 목소리/, '').replace(/^✅\s*/, '').trim();
+        const v = (speechSynthesis.getVoices() || []).find(x => x.name === nm);
+        if (!v) return;
+        const tb = r.querySelector('[data-t]');
+        if (tb) tb.insertAdjacentHTML('afterend', '<button type="button" data-w="1" style="font:inherit;font-weight:700;font-size:.9rem;padding:8px 10px;border-radius:10px;border:1.5px solid #F3B13B;background:#FFF8EC;white-space:nowrap">🔤 낱말</button>');
+        const wb = r.querySelector('[data-w]');
+        if (wb) wb.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); sayWord(v); };
+      });
+      if (!el.querySelector('.wpick')) {
+        const tip = el.querySelector('.vtip');
+        if (tip) tip.insertAdjacentHTML('afterend', '<div class="wpick" style="margin-top:8px"><b style="font-size:.9rem">🔤 낱말로 들어 보기</b>'
+          + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'
+          + WORDS.map((w, i) => '<button type="button" data-wi="' + i + '" style="flex:1 1 auto;min-width:78px;font:inherit;font-weight:700;padding:9px 6px;border-radius:12px;border:2px solid ' + (i === wi ? '#F3B13B' : '#E3D7C0') + ';background:' + (i === wi ? '#FFF0CC' : '#fff') + '">' + w + '</button>').join('')
+          + '</div><small style="display:block;margin-top:6px;color:#6B6252">고른 낱말을 각 줄의 <b>🔤 낱말</b> 로 들어 봐요. 학습 화면과 똑같이 읽어요.</small></div>');
+        el.querySelectorAll('[data-wi]').forEach(b => b.onclick = ev => {
+          ev.preventDefault(); ev.stopPropagation();
+          wi = +b.dataset.wi;
+          el.querySelectorAll('[data-wi]').forEach(x => { const on = +x.dataset.wi === wi; x.style.borderColor = on ? '#F3B13B' : '#E3D7C0'; x.style.background = on ? '#FFF0CC' : '#fff'; });
+        });
+      }
+    } catch (e) {}
+  }
   const _o = window.__voicePick;
   window.__voicePick = function () {
     const r = _o.apply(this, arguments);
-    try { for (const ms of [60, 300, 900, 2600]) setTimeout(mark, ms); } catch (e) {}
+    try { for (const ms of [60, 300, 900, 2600]) setTimeout(() => { mark(); addNoVoiceRow(); addWordBtns(); }, ms); } catch (e) {}
     return r;
   };
   /* 목소리를 고르거나 되돌린 뒤 다시 그려질 때도 표시를 붙여요 */
