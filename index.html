@@ -9725,7 +9725,15 @@ window.__JANBG='<defs> <linearGradient id="jan_jsky" x1="0" y1="0" x2="0" y2="1"
        그 칸은 끝내도 '완료'가 되지 않고 다음 밀린 단계로 바뀌기만 해요.
        세고 있으면 「오늘의 학습」이 영영 다 안 차고, 그래서 보물도 영영 안 생겨요. */
     const lessons=cards.filter(c=>!/\b(resume|rvcard|done|miss)\b/.test(c.className));
-    const done=lessons.filter(c=>c.classList.contains('did')).length, total=lessons.length;
+    /* DAYFULL 2026-12-17: 「보물은 받았는데 학습을 더 하라고 나와요」
+       오늘의 학습을 다 끝내면 보물이 그때 한 번 기록돼요. 그런데 끝낸 뒤에
+       단계 과목의 다음 단계 칸이 새로 생기면, 이 셈은 볼 때마다 다시 세기 때문에
+       13 / 14 처럼 되돌아갔어요. 보물 기록이 있는 날은 이미 끝낸 날이에요.
+       새로 생긴 칸은 더 해도 좋은 것일 뿐, 오늘 몫은 끝난 것으로 둬요. */
+    let DAYFULL=false; try{ const dfk=dkey(new Date());
+      DAYFULL = !!((STATE.tr && STATE.tr.days && STATE.tr.days[dfk]) || (STATE.full && STATE.full[dfk])); }catch(e){}
+    const total=lessons.length;
+    const done=DAYFULL?total:lessons.filter(c=>c.classList.contains('did')).length;
     { const tc=tb.querySelector('h2 .tcount'); if(tc) tc.innerHTML='<b>'+done+'</b> / '+total;
       const bar=tb.querySelector('.tbar'); if(bar){ bar.style.setProperty('--n',total); bar.setAttribute('aria-valuemax',total); bar.setAttribute('aria-valuenow',done); const bi=bar.querySelector('i'), bs=bar.querySelector('span'); if(bi) bi.style.width=(total?Math.round(done/total*100):0)+'%'; if(bs) bs.textContent=done>=total?'모두 끝!':'남은 학습 '+(total-done)+'개'; }
       const ld=tb.querySelector(':scope > .lead'); if(total&&done>=total){ tb.classList.add('alldone'); if(ld) ld.textContent='오늘의 학습을 끝냈어요! 🎉'; } else { tb.classList.remove('alldone'); if(ld&&/끝냈어요|남았어요/.test(ld.textContent)) ld.textContent='남은 학습 '+(total-done)+'개, 조금만 더 힘내요!'; }
@@ -9739,7 +9747,7 @@ window.__JANBG='<defs> <linearGradient id="jan_jsky" x1="0" y1="0" x2="0" y2="1"
     const pr=document.createElement('div'); pr.className='tdprog';
     /* 공부 · 읽을거리를 한 줄에 섞지 않고, 이름표를 달아 따로 보여 줘요 */
     /* 도장까지 남은 과목 이름 (2026-10-27): 과목에 따로 들어가 다른 단계를 하면 오늘 카드는 안 끝나요. 무엇이 남았는지 바로 보여 줘요 */
-    const leftNames=lessons.filter(c=>!c.classList.contains('did')).map(c=>{ const b=c.querySelector('.tt b, b'); return b?b.textContent.trim():''; }).filter(Boolean);
+    const leftNames=DAYFULL?[]:lessons.filter(c=>!c.classList.contains('did')).map(c=>{ const b=c.querySelector('.tt b, b'); return b?b.textContent.trim():''; }).filter(Boolean);
     pr.innerHTML='<p class="tpcall">'+(done<total?KID.name+'야, 오늘의 학습 <b>'+(total-done)+'개</b> 남았어!':'🎉 '+KID.name+'야, 오늘의 학습 끝!')+'</p>'
       +(leftNames.length&&leftNames.length<=6?'<p class="tpleft" style="margin:-2px 0 6px;font-size:.88rem;color:#8a5a00;font-weight:700">🔎 남은 것: '+leftNames.join(' · ')+'</p>':'')
       +'<div class="tpsec"><div class="tprow"><span class="tplab">📝 오늘의 학습</span><span class="tpval"><b>'+done+'</b> / '+total+'</span></div><span class="tpbar" aria-hidden="true"><i style="width:'+(total?Math.round(done/total*100):0)+'%"></i></span></div>'
@@ -13255,7 +13263,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-17 (9)';
+const APPBUILD = '2026-12-17 (10)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
