@@ -13368,7 +13368,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-20 (15)';
+const APPBUILD = '2026-12-20 (16)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -14275,7 +14275,43 @@ stQuiz=function(u,l){
 })();
 </script>
 <!-- ===== 학교 놀이 도우미 가방이 끝 ===== -->
+<!-- ===== 학년에 과목 이름 있는지 살피기 (2026-12-20) 시작 ===== -->
+<script>
+/* GSFIX 2026-12-20: 「학년에 과목 이름이 안 적혀 있어요」 살피기
+
+   서이 공부방은 도우미를 고를 때 단원의 kind 를 먼저 보고, 음악·미술·학교 놀이만
+   학년의 과목 이름(subj)으로 가릅니다. 그래서 새 학년에 과목 이름을 빠뜨리면
+   그 과목 전용 도우미(건반이·물감이·가방이)가 조용히 안 나오고
+   국어독해 친구(책돌이·궁금이)가 대신 나와요. 아무 오류도 나지 않아서 알아채기 어려워요.
+
+   여기서는 값을 채우지 않고 기록만 남겨요. 서이는 과목마다 도우미가 달라서
+   무엇으로 채워야 할지 함부로 정할 수 없거든요. 다음 점검 때 바로 찾을 수 있어요.
+   (아이 화면에는 아무것도 띄우지 않아요)
+
+   ★ 새 과목 학년을 만들 때는 GRADES 에 subj 를 꼭 적어 주세요. */
+(function () {
+  function look() {
+    try {
+      if (typeof GRADES === 'undefined' || !GRADES) return null;
+      return Object.keys(GRADES).filter(function (g) {
+        var G = GRADES[g];
+        return G && G.units && G.units.length && !G.subj;
+      });
+    } catch (e) { return null; }
+  }
+  setTimeout(function () {
+    var bad = look() || [];
+    try { window.__gsFix = bad; } catch (e) {}
+    if (!bad.length) return;
+    try { localStorage.setItem('se-gsfix', JSON.stringify({ d: new Date().toISOString().slice(0, 10), g: bad })); } catch (e) {}
+    try { console.warn('[GSFIX] 과목 이름이 안 적힌 학년 ' + bad.length + '개: ' + bad.join(', ')
+      + '  — 도우미가 엉뚱하게 나올 수 있어요. GRADES 의 그 학년에 subj 를 적어 주세요'); } catch (e) {}
+  }, 0);
+})();
+</script>
+<!-- ===== 학년에 과목 이름 있는지 살피기 끝 ===== -->
 </body>
+
 
 
 
