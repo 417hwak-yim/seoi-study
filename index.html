@@ -11226,12 +11226,27 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
     return B; }
   /* 한 칸이 끝났는지 */
   function isDone(p) { const R = STATE.rv || {}, n = dayN(new Date()), today = dkP(new Date()); try {
-      if (p.k === 'unit') return (STATE.wlog || []).some(x => x.id === p.id && x.d === today);
+      if (p.k === 'unit') { const W = STATE.wlog || [];
+        if (W.some(x => x.id === p.id && x.d === today)) return true;
+        /* BDLUI 2026-12-20: 칸이 굳어 있던 자리로 열려 엉뚱한 단원을 푼 날에도 끝낸 것으로 봐요.
+           (아래 goOf 설명 참고 — 이미 그렇게 푼 아이가 또 풀지 않아도 되게 하는 안전망이에요) */
+        try { const gg = GRADES[p.g], uu = gg && gg.units && gg.units[p.ui];
+          if (uu && uu.id !== p.id && W.some(x => x.id === uu.id && x.d === today)) return true; } catch (e) {}
+        return false; }
       if (p.k === 'week') return Object.values(R.wk || {}).some(x => x.d === n);
       if (p.k === 'mix') return p.steps.every(x => (R.dn || {})[x.k] === n);
       return (R.dn || {})[p.k] === n; } catch (e) { return false; } }
   /* 묶음 카드는 아직 안 한 것부터 열어요 */
-  const goOf = p => { if (p.k !== 'mix') return p.go; const R = STATE.rv || {}, n = dayN(new Date()), s = p.steps.find(x => (R.dn || {})[x.k] !== n) || p.steps[0]; return s.go; };
+  /* BDLUI 2026-12-20: 「보따리의 수학 칸이 학습 완료가 안 돼요」 고침
+     보따리를 만들 때 칸마다 '몇 번째 단원인지(자리 번호)'를 굳혀서 적어 두었어요.
+     그런데 단원을 새로 더하면 그 자리가 한 칸씩 밀려요. 그러면 칸을 눌렀을 때
+     칸에 적힌 단원이 아니라 옆 단원이 열려요. 아이는 끝까지 풀었는데, 끝낸 기록은
+     옆 단원 이름으로 남으니 그 칸은 아무리 풀어도 ✔ 가 붙지 않았어요.
+     이제 칸을 열 때마다 단원 이름(id)으로 지금 자리를 다시 찾아요.
+     ★ 앞으로 단원을 더해도 보따리가 어긋나지 않아요. */
+  const goOf = p => {
+    if (p.k === 'unit') { try { const f = find(p.id); if (f) return 'today:' + f.g + ':' + f.ui + '_' + p.l; } catch (e) {} return p.go; }
+    if (p.k !== 'mix') return p.go; const R = STATE.rv || {}, n = dayN(new Date()), s = p.steps.find(x => (R.dn || {})[x.k] !== n) || p.steps[0]; return s.go; };
   const subOf = p => { if (p.k !== 'mix') return p.s; const R = STATE.rv || {}, n = dayN(new Date()); return p.steps.length > 1 ? p.steps.map(x => ((R.dn || {})[x.k] === n ? '✓ ' : '') + x.t).join(' → ') : p.s; };
 
   /* 일요일 첫 화면: 오늘의 학습 대신 보따리 */
@@ -13337,7 +13352,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-19 (11)';
+const APPBUILD = '2026-12-20 (12)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
