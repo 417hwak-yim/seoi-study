@@ -13352,7 +13352,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-20 (12)';
+const APPBUILD = '2026-12-20 (13)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -14163,6 +14163,46 @@ stQuiz=function(u,l){
 })();
 </script>
 <!-- ===== 문장 만들기 터치 고침 끝 ===== -->
+<!-- ===== 단원 과목 바로잡기 (2026-12-20) 시작 ===== -->
+<script>
+/* UNITG 2026-12-20: 「수학 차시인데 영어 도우미가 나와요」 고침
+
+   무슨 일이었나
+   단원마다 '몇 학년 것인지(g)'를 적어 두는데, 나중에 더한 단원 몇 개에 그것이
+   빠져 있었어요. 과목을 알아내는 함수 GS 는 학년을 못 찾으면 영어로 치기 때문에,
+   그 단원들이 전부 영어 과목으로 잡혔어요.
+   그래서 수학 차시를 열었는데 영어 도우미 헬로씨가 나왔어요.
+
+   도우미만의 문제가 아니었어요. 같은 판정을 쓰는 곳이 더 있어서
+   · 놀이 한마당에서 영어 단원에만 넣는 놀이(글자 섞기·문장 순서)가 섞이고
+   · 「설명해 보기」가 나와야 할 수학 차시에서 빠지고
+   · 과목 차례가 어긋나기도 했어요.
+
+   고침
+   앱이 다 뜬 뒤에 단원을 한 번 훑어서, 학년이 안 적힌 단원에
+   그 단원이 실제로 들어 있는 학년을 채워 넣어요.
+   ★ 앞으로 단원을 더할 때 g 를 깜빡 빠뜨려도 여기서 자동으로 채워져요. */
+(function () {
+  function fill() {
+    try {
+      if (typeof GRADES === 'undefined' || !GRADES) return 0;
+      var n = 0;
+      Object.keys(GRADES).forEach(function (g) {
+        var U = GRADES[g] && GRADES[g].units;
+        if (!U || !U.length) return;
+        var gv = isNaN(+g) ? g : +g;
+        U.forEach(function (u) { if (u && (u.g === undefined || u.g === null)) { u.g = gv; n++; } });
+      });
+      return n;
+    } catch (e) { return 0; }
+  }
+  var n = fill();
+  /* 뒤늦게 단원을 더하는 층이 있을 수 있어서 한 번 더 살펴요 */
+  setTimeout(function () { var m = fill(); if (n + m) { try { console.info('[UNITG] 학년이 안 적힌 단원 ' + (n + m) + '개에 학년을 채웠어요'); } catch (e) {} } }, 0);
+})();
+</script>
+<!-- ===== 단원 과목 바로잡기 끝 ===== -->
 </body>
+
 
 </html>
