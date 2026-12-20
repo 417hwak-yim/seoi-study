@@ -11240,6 +11240,16 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
     }
     if (!B.mixLast && !(B.gr || []).length && B.parts) { const u = B.parts.filter(p => p.k !== 'mix'), m = B.parts.filter(p => p.k === 'mix'); B.parts = u.concat(m); B.mixLast = 1; try { persist(); } catch (e) {} }
     return B; }
+  /* BDLPASS 2026-12-20: 복습 상자에서 그 칸이 오늘 '할 일'로 반짝이는지 물어봐요.
+     알 수 없으면 예전처럼 '할 일이 있다'로 봐서 함부로 건너뛰지 않아요. */
+  function rvTodo(k) {
+    try {
+      const it = (window.__rv && typeof __rv.items === 'function') ? __rv.items() : null;
+      if (!it) return true;
+      const row = it.find(y => y[0] === k);
+      return row ? !!row[4] : false;
+    } catch (e) { return true; }
+  }
   /* 한 칸이 끝났는지 */
   function isDone(p) { const R = STATE.rv || {}, n = dayN(new Date()), today = dkP(new Date()); try {
       if (p.k === 'unit') { const W = STATE.wlog || [];
@@ -11250,7 +11260,12 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
           if (uu && uu.id !== p.id && W.some(x => x.id === uu.id && x.d === today)) return true; } catch (e) {}
         return false; }
       if (p.k === 'week') return Object.values(R.wk || {}).some(x => x.d === n);
-      if (p.k === 'mix') return p.steps.every(x => (R.dn || {})[x.k] === n);
+      /* BDLPASS 2026-12-20: 「낱말 복습」처럼 그날 꺼낼 것이 없는 날이 있어요.
+         그런 날은 아무리 눌러도 풀 것이 없어서 칸이 끝나지 않았고,
+         보따리를 끝까지 풀 수 없어 보드게임과 소품도 못 받았어요.
+         오늘 할 것이 아예 없는 칸은 지나간 것으로 봐요. */
+      if (p.k === 'mix') return p.steps.every(x => (R.dn || {})[x.k] === n || !rvTodo(x.k));
+
       return (R.dn || {})[p.k] === n; } catch (e) { return false; } }
   /* 묶음 카드는 아직 안 한 것부터 열어요 */
   /* BDLUI 2026-12-20: 「보따리의 수학 칸이 학습 완료가 안 돼요」 고침
@@ -13368,7 +13383,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-20 (16)';
+const APPBUILD = '2026-12-20 (17)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
