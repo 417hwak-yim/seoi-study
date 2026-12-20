@@ -9418,13 +9418,18 @@ window.__JANBG='<defs> <linearGradient id="jan_jsky" x1="0" y1="0" x2="0" y2="1"
     const B = STATE.bdl, d = new Date(), t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     if (!B || !B.parts || B.d !== t) return true; return B.parts.filter(p => p.k === 'unit').every(p => (STATE.wlog || []).some(x => x.id === p.id && x.d === t)); } catch (e) { return true; } };
   const isSunRv = () => new Date().getDay() === 0;
-  const get = () => { if (isSunRv()) return sunOpen();
+  /* SUNFREE 2026-12-20: 일요일 보따리에서는 복습 칸을 잠그지 않아요.
+     원래는 단원 칸을 다 끝내야 복습 칸이 열렸는데, 단원 칸 하나라도 어떤 이유로 끝낸 표시가
+     안 붙으뱴 뒤 칸이 전부 막혀 하루 학습을 끝낼 수가 없었어요.
+     ("보따리의 다시 풀기를   저 끝내뱴 열려요" 메시지)
+     보따리 화뱴이 '지금 할 공부'를 이미 알려 주므로 이 잠금은 필요하지 않아요. */
+  const get = () => { if (isSunRv()) return true;
     try { return localStorage.getItem(KEY) === day(); } catch (e) { return !!window.__rvOpen; } };
   const set = v => { window.__rvOpen = v; try { v ? localStorage.setItem(KEY, day()) : localStorage.removeItem(KEY); } catch (e) {} };
   const MSG = '오늘의 학습을 다 하면 열려요!', SUNMSG = '보따리의 다시 풀기를 먼저 끝내면 열려요!';
   function read() {
     const tb = document.querySelector('#app .todaybox'); if (!tb) return null;
-    if (isSunRv()) return sunOpen();   /* 일요일 보따리: 오늘의 학습이 쉬는 날이라 복습을 열어 둬요 */
+    if (isSunRv()) return true;   /* SUNFREE 2026-12-20: ì¼ìì¼ì ì¸ì ë ì´ì´ ë¬ì */   /* 일요일 보따리: 오늘의 학습이 쉬는 날이라 복습을 열어 둬요 */
     /* 오늘의 학습 목록에 보이는 카드(시계·아빠와 복습·최상위 수학 포함)를 모두 끝내야 열려요. 할 학습이 없으면 열어 둬요 */
     return !tb.querySelector('.todaygrid > .todaycard:not(.did):not(.done):not(.rvcard)');
   }
@@ -13398,7 +13403,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-20 (19)';
+const APPBUILD = '2026-12-20 (20)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
