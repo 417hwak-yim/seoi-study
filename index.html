@@ -4806,6 +4806,8 @@ function masOf(u,l){
   try{ var _sj = (u.g!=null && GRADES[u.g]) ? GRADES[u.g].subj : null;
     if(_sj==='mu') return 'keys';
     if(_sj==='ar') return 'paint';
+    /* SCHBUD 2026-12-20: 학교 놀이에도 제 도우미(가방이)를 붙였어요 */
+    if(_sj==='sch') return 'bag';
   }catch(e){}
   if(u.kind==='ma'){ const id=u.rev?u.members[0].id:u.id; return id==='m3-shape'||id==='m5-rep'||id==='m5-make'?'tri':id==='m3-clock'?'clockm':id.startsWith('m1-')?'ten':'calc'; }
   if(u.kind==='ko') return (u.rev?u.members[0]:u).sub==='H'&&l===3?'seal':'book';
@@ -4818,6 +4820,8 @@ function masOf(u,l){
 const MAS_TIP={
   /* MASUBJ 2026-12-20: 음악·미술 대사. 예전에는 국어독해 대사가 그대로 나왔어요 */
   mu:['노래를 들으며 천천히 읽어 보자. 소리를 떠올리면 더 잘 들어와!','오늘 나온 말들이야. 소리 내어 읽으면 더 쉬워져.','또박또박 써 보자. 쓰면서 음을 흥얼거려도 좋아.','“어떤 소리가 날까?” 하고 떠올리며 풀어 보자.','이제 신나게 놀 시간이야. 박자에 맞춰 해 보자!'],
+  /* SCHBUD 2026-12-20: 학교 놀이 대사. 예전에는 국어독해 대사가 그대로 나왔어요 */
+  sch:['학교에서 있을 일이야. 천천히 읽으면서 그려 보자!','오늘 나온 말들이야. 학교에서 자주 쓰는 말이지.','또박또박 써 보자. 네 이름도 한 번 써 볼까?','“나라면 어떻게 할까?” 하고 떠올리며 풀어 보자.','이제 신나게 놀 시간이야. 학교 가는 날이 기다려지지?'],
   ar:['그림을 천천히 살펴보며 읽어 보자. 색을 눈으로 따라가 봐!','오늘 나온 말들이야. 색깔을 떠올리며 읽어 보자.','또박또박 써 보자. 쓰고 나서 색도 칠해 보면 좋아.','“어떤 색이 될까?” 하고 떠올리며 풀어 보자.','이제 신나게 놀 시간이야. 마음껏 꾸며 보자!'],
   hanja:['한자는 그림에서 왔어. 모양에 담긴 뜻을 먼저 살펴보자!','획은 위에서 아래로, 왼쪽에서 오른쪽으로 쓰는 거야. 내가 먼저 보여 줄게.','뜻과 소리를 줄로 이어 보자. 틀려도 괜찮아, 다시 하면 돼!','한자가 모이면 낱말이 돼. 같이 소리 내어 읽어 보자.','이제 신나게 놀 시간이야! 하고 싶은 놀이를 골라 봐.'],
   eng:['귀를 쫑긋! 소리를 잘 듣고, 큰 소리로 따라 말해 봐.','글자의 소리를 이어 붙이면 낱말이 돼. 나랑 같이 해 보자!','천천히, 또박또박 따라 써 보자. 쓰면서 소리도 내 봐.','배운 낱말이 문장 속에 숨어 있어. 찾으면서 읽어 보자.','놀면서 한 번 더! 어떤 놀이가 좋아?'],
@@ -4832,7 +4836,7 @@ const HEART_TIP=[['drop','“왜 그럴까?” 하고 궁금해하면 더 오래
 const heartHTML=(k,text)=>'<div class="helper rv">'+'<p class="bubble"><b>'+MAS_NAME[k]+'</b> '+text+'</p>'+mascot(k,52)+'</div>';
 function helperHTML(u,l,text){ const k=masOf(u,l); return '<div class="helper">'+mascot(k,58)+'<p class="bubble"><b>'+MAS_NAME[k]+'</b> '+text+'</p></div>'; }
 /* 소개 화면, 단원 화면, 결과 화면, 게임 화면에 친구를 넣어요 */
-{ const _li=lessonIntro; lessonIntro=function(u,l){ _li(u,l); const st=$app.querySelector('.panel .stkline'); if(st&&!$app.querySelector('.helper')){ const _sj2=(function(){ try{ return (u.g!=null&&GRADES[u.g])?GRADES[u.g].subj:null; }catch(e){ return null; } })(), subj=_sj2==='mu'?'mu':_sj2==='ar'?'ar':u.kind==='ma'?'math':u.kind==='ph'?'eng':u.kind==='ko'?'ko':u.kind==='st'?'story':u.kind==='wd'?'wd':u.kind==='rd'?'rd':'hanja', ht=u.rev?['pencil','아는 것부터 차례로, 한 문제씩 끝까지 생각하고 풀어 보자!']:HEART_TIP[l]||HEART_TIP[0];
+{ const _li=lessonIntro; lessonIntro=function(u,l){ _li(u,l); const st=$app.querySelector('.panel .stkline'); if(st&&!$app.querySelector('.helper')){ const _sj2=(function(){ try{ return (u.g!=null&&GRADES[u.g])?GRADES[u.g].subj:null; }catch(e){ return null; } })(), subj=_sj2==='mu'?'mu':_sj2==='ar'?'ar':_sj2==='sch'?'sch':u.kind==='ma'?'math':u.kind==='ph'?'eng':u.kind==='ko'?'ko':u.kind==='st'?'story':u.kind==='wd'?'wd':u.kind==='rd'?'rd':'hanja', ht=u.rev?['pencil','아는 것부터 차례로, 한 문제씩 끝까지 생각하고 풀어 보자!']:HEART_TIP[l]||HEART_TIP[0];
     st.insertAdjacentHTML('afterend',helperHTML(u,l,u.rev?MAS_TIP.rev:MAS_TIP[subj][l]||MAS_TIP[subj][0])+heartHTML(ht[0],ht[1])); } };
   const _uv=unitView; unitView=function(u){ _uv(u); const hd=$app.querySelector('.uhead'); if(hd){ hd.classList.add('withmas'); hd.insertAdjacentHTML('afterbegin','<span class="uheadmas">'+mascot(masOf(u,0),70,true)+'</span>'); } };
   const _rs=resultScreen; resultScreen=function(u,l,stars,msg,again){ _rs(u,l,stars,msg,again); const h2=$app.querySelector('.result h2'), k=['','acorn','bloom','star'][stars]; if(h2) h2.insertAdjacentHTML('afterend','<div class="helper cheer">'+mascot(k,64,true)+'<p class="bubble"><b>'+MAS_NAME[k]+'</b> '+['','포기하지 않고 끝까지 한 게 제일 멋져! 한 번 더 하면 별이 늘어날 거야.','방글방글! 정말 잘했어. 조금만 더 하면 별 셋이야.','우아, 정말 대단해! 나도 깜짝 놀랐어!'][stars]+'</p></div>'); };
@@ -13364,7 +13368,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-20 (14)';
+const APPBUILD = '2026-12-20 (15)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -14214,7 +14218,65 @@ stQuiz=function(u,l){
 })();
 </script>
 <!-- ===== 단원 과목 바로잡기 끝 ===== -->
+<!-- ===== 학교 놀이 도우미 가방이 (2026-12-20) 시작 ===== -->
+<script>
+/* SCHBUD 2026-12-20: 학교 놀이에 제 도우미가 없어서 국어독해 친구(책돌이·궁금이)가
+   나왔어요. 학교 놀이는 글을 읽는 방식이 국어독해와 같아서 그랬어요.
+   서이가 학교 갈 준비를 하는 과목이니 어울리는 친구를 새로 그렸어요.
+   🎒 가방이 — 노란 책가방 친구. 학교 갈 준비를 함께해요.
+   (음악의 건반이·미술의 물감이와 같은 방식으로, 원래 그림 함수를 감싸서 더해요) */
+(function () {
+  try {
+    if (typeof MAS_NAME === 'undefined' || typeof mascot !== 'function') return;
+    MAS_NAME.bag = '가방이';
+    if (typeof MAS_ROLE !== 'undefined') MAS_ROLE.bag = '학교 갈 준비를 함께해요';
+
+    var EY = function (x1, x2, y) {
+      return '<circle cx="' + x1 + '" cy="' + y + '" r="3.6" fill="#2B2520"/>'
+           + '<circle cx="' + x2 + '" cy="' + y + '" r="3.6" fill="#2B2520"/>'
+           + '<circle cx="' + (x1 + 1) + '" cy="' + (y - .6) + '" r="1.2" fill="#fff"/>'
+           + '<circle cx="' + (x2 + 1) + '" cy="' + (y - .6) + '" r="1.2" fill="#fff"/>';
+    };
+    var MO = function (x, y, h) {
+      return h ? '<path d="M' + (x - 7) + ' ' + y + ' Q' + x + ' ' + (y + 11) + ' ' + (x + 7) + ' ' + y + 'Z" fill="#2B2520"/>'
+               : '<path d="M' + (x - 6) + ' ' + y + ' Q' + x + ' ' + (y + 6) + ' ' + (x + 6) + ' ' + y + '" fill="none" stroke="#2B2520" stroke-width="2.4" stroke-linecap="round"/>';
+    };
+    var AR = function (y, x1, x2, h) {
+      return '<path d="M' + x1 + ' ' + y + ' l-9 ' + (h ? -9 : 5) + ' M' + x2 + ' ' + y + ' l9 ' + (h ? -9 : 5)
+           + '" stroke="#2B2520" stroke-width="3" stroke-linecap="round" fill="none"/>';
+    };
+    var FT = '<path d="M32 92 v6 h-6 M48 92 v6 h6" stroke="#2B2520" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+
+    function draw(h) {
+      return AR(60, 12, 68, h)
+        /* 어깨끈 */
+        + '<path d="M24 26 Q20 16 28 14 M56 26 Q60 16 52 14" stroke="#8B5E34" stroke-width="4" stroke-linecap="round" fill="none"/>'
+        /* 가방 몸통 */
+        + '<rect x="11" y="22" width="58" height="70" rx="14" fill="#F4B740" stroke="#2B2520" stroke-width="2.4"/>'
+        /* 윗뚜껑 */
+        + '<path d="M11 40 V36 Q11 22 25 22 H55 Q69 22 69 36 V40Z" fill="#E09A25" stroke="#2B2520" stroke-width="2"/>'
+        /* 앞주머니와 잠금쇠 */
+        + '<rect x="22" y="66" width="36" height="20" rx="6" fill="#FFF6E8" stroke="#2B2520" stroke-width="1.8"/>'
+        + '<rect x="36" y="38" width="8" height="7" rx="2" fill="#C98A1E" stroke="#2B2520" stroke-width="1.4"/>'
+        /* 가방에 꽂힌 연필 */
+        + '<path d="M62 14 L58 30" stroke="#F2C14E" stroke-width="4" stroke-linecap="round"/>'
+        + '<path d="M58 30 l-2 5 l4 -2Z" fill="#E5533D" stroke="#2B2520" stroke-width="1"/>'
+        + EY(31, 49, 54) + MO(40, 60, h) + FT;
+    }
+
+    var _ms = mascot;
+    mascot = function (k, sz, happy) {
+      if (k !== 'bag') return _ms.apply(this, arguments);
+      var s = sz || 64;
+      return '<svg class="mas" viewBox="0 0 80 100" width="' + s + '" height="' + (s * 1.25)
+           + '" role="img" aria-label="도우미 가방이">' + draw(happy) + '</svg>';
+    };
+  } catch (e) {}
+})();
+</script>
+<!-- ===== 학교 놀이 도우미 가방이 끝 ===== -->
 </body>
+
 
 
 </html>
