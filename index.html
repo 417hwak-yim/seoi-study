@@ -4798,6 +4798,15 @@ function mascot(k,sz,happy){
 /* 배우는 내용에 맞는 친구 고르기 */
 function masOf(u,l){
   if(!u) return 'star';
+  /* MASUBJ 2026-12-20: 음악·미술은 제 도우미가 있어요
+     건반이(피아노와 노래)와 물감이(색을 섞어 그려요)를 만들어 두고도 쓰지 않아서,
+     음악·미술 차시에 국어독해 도우미인 책돌이·궁금이가 나왔어요.
+     두 과목은 글을 읽는 방식이 국어독해와 같아서 kind 가 'rd' 로 되어 있거든요.
+     그래서 kind 보다 먼저 과목을 보고 가르기로 했어요. */
+  try{ var _sj = (u.g!=null && GRADES[u.g]) ? GRADES[u.g].subj : null;
+    if(_sj==='mu') return 'keys';
+    if(_sj==='ar') return 'paint';
+  }catch(e){}
   if(u.kind==='ma'){ const id=u.rev?u.members[0].id:u.id; return id==='m3-shape'||id==='m5-rep'||id==='m5-make'?'tri':id==='m3-clock'?'clockm':id.startsWith('m1-')?'ten':'calc'; }
   if(u.kind==='ko') return (u.rev?u.members[0]:u).sub==='H'&&l===3?'seal':'book';
   if(u.kind==='rd') return l===3?'drop':'book';
@@ -4807,6 +4816,9 @@ function masOf(u,l){
   return l===1?'brush':u.rev||l==='s'?'seal':(UNITS.indexOf(u)+(l||0))%2?'seal':'brush';
 }
 const MAS_TIP={
+  /* MASUBJ 2026-12-20: 음악·미술 대사. 예전에는 국어독해 대사가 그대로 나왔어요 */
+  mu:['노래를 들으며 천천히 읽어 보자. 소리를 떠올리면 더 잘 들어와!','오늘 나온 말들이야. 소리 내어 읽으면 더 쉬워져.','또박또박 써 보자. 쓰면서 음을 흥얼거려도 좋아.','“어떤 소리가 날까?” 하고 떠올리며 풀어 보자.','이제 신나게 놀 시간이야. 박자에 맞춰 해 보자!'],
+  ar:['그림을 천천히 살펴보며 읽어 보자. 색을 눈으로 따라가 봐!','오늘 나온 말들이야. 색깔을 떠올리며 읽어 보자.','또박또박 써 보자. 쓰고 나서 색도 칠해 보면 좋아.','“어떤 색이 될까?” 하고 떠올리며 풀어 보자.','이제 신나게 놀 시간이야. 마음껏 꾸며 보자!'],
   hanja:['한자는 그림에서 왔어. 모양에 담긴 뜻을 먼저 살펴보자!','획은 위에서 아래로, 왼쪽에서 오른쪽으로 쓰는 거야. 내가 먼저 보여 줄게.','뜻과 소리를 줄로 이어 보자. 틀려도 괜찮아, 다시 하면 돼!','한자가 모이면 낱말이 돼. 같이 소리 내어 읽어 보자.','이제 신나게 놀 시간이야! 하고 싶은 놀이를 골라 봐.'],
   eng:['귀를 쫑긋! 소리를 잘 듣고, 큰 소리로 따라 말해 봐.','글자의 소리를 이어 붙이면 낱말이 돼. 나랑 같이 해 보자!','천천히, 또박또박 따라 써 보자. 쓰면서 소리도 내 봐.','배운 낱말이 문장 속에 숨어 있어. 찾으면서 읽어 보자.','놀면서 한 번 더! 어떤 놀이가 좋아?'],
   ko:['낱말의 뜻을 알면 글이 술술 읽혀. 하나씩 알아보자!','뜻과 낱말을 짝지으며 놀아 보자.','또박또박 예쁘게 써 보자. 쓰면서 읽으면 더 잘 외워져.','낱말이 문장 속에서 어떻게 쓰이는지 살펴보자.','이제 신나게 놀 시간이야!'],
@@ -4820,7 +4832,7 @@ const HEART_TIP=[['drop','“왜 그럴까?” 하고 궁금해하면 더 오래
 const heartHTML=(k,text)=>'<div class="helper rv">'+'<p class="bubble"><b>'+MAS_NAME[k]+'</b> '+text+'</p>'+mascot(k,52)+'</div>';
 function helperHTML(u,l,text){ const k=masOf(u,l); return '<div class="helper">'+mascot(k,58)+'<p class="bubble"><b>'+MAS_NAME[k]+'</b> '+text+'</p></div>'; }
 /* 소개 화면, 단원 화면, 결과 화면, 게임 화면에 친구를 넣어요 */
-{ const _li=lessonIntro; lessonIntro=function(u,l){ _li(u,l); const st=$app.querySelector('.panel .stkline'); if(st&&!$app.querySelector('.helper')){ const subj=u.kind==='ma'?'math':u.kind==='ph'?'eng':u.kind==='ko'?'ko':u.kind==='st'?'story':u.kind==='wd'?'wd':u.kind==='rd'?'rd':'hanja', ht=u.rev?['pencil','아는 것부터 차례로, 한 문제씩 끝까지 생각하고 풀어 보자!']:HEART_TIP[l]||HEART_TIP[0];
+{ const _li=lessonIntro; lessonIntro=function(u,l){ _li(u,l); const st=$app.querySelector('.panel .stkline'); if(st&&!$app.querySelector('.helper')){ const _sj2=(function(){ try{ return (u.g!=null&&GRADES[u.g])?GRADES[u.g].subj:null; }catch(e){ return null; } })(), subj=_sj2==='mu'?'mu':_sj2==='ar'?'ar':u.kind==='ma'?'math':u.kind==='ph'?'eng':u.kind==='ko'?'ko':u.kind==='st'?'story':u.kind==='wd'?'wd':u.kind==='rd'?'rd':'hanja', ht=u.rev?['pencil','아는 것부터 차례로, 한 문제씩 끝까지 생각하고 풀어 보자!']:HEART_TIP[l]||HEART_TIP[0];
     st.insertAdjacentHTML('afterend',helperHTML(u,l,u.rev?MAS_TIP.rev:MAS_TIP[subj][l]||MAS_TIP[subj][0])+heartHTML(ht[0],ht[1])); } };
   const _uv=unitView; unitView=function(u){ _uv(u); const hd=$app.querySelector('.uhead'); if(hd){ hd.classList.add('withmas'); hd.insertAdjacentHTML('afterbegin','<span class="uheadmas">'+mascot(masOf(u,0),70,true)+'</span>'); } };
   const _rs=resultScreen; resultScreen=function(u,l,stars,msg,again){ _rs(u,l,stars,msg,again); const h2=$app.querySelector('.result h2'), k=['','acorn','bloom','star'][stars]; if(h2) h2.insertAdjacentHTML('afterend','<div class="helper cheer">'+mascot(k,64,true)+'<p class="bubble"><b>'+MAS_NAME[k]+'</b> '+['','포기하지 않고 끝까지 한 게 제일 멋져! 한 번 더 하면 별이 늘어날 거야.','방글방글! 정말 잘했어. 조금만 더 하면 별 셋이야.','우아, 정말 대단해! 나도 깜짝 놀랐어!'][stars]+'</p></div>'); };
@@ -13352,7 +13364,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-20 (13)';
+const APPBUILD = '2026-12-20 (14)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
