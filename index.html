@@ -9410,7 +9410,12 @@ window.__JANBG='<defs> <linearGradient id="jan_jsky" x1="0" y1="0" x2="0" y2="1"
   const KEY = 'rvopen:' + location.pathname;
   const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   /* 일요일: 오늘의 학습 대신 보따리를 해요. 보따리의 '다시 풀기' 칸을 다 끝내면 복습이 열려요 */
-  const sunOpen = () => { try { const B = STATE.bdl, d = new Date(), t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  /* BDLLOCK 2026-12-20: 보따리 화면과 이 잠금이 서로 다른 기준으로 '끝났는지'를 봤어요.
+     화면은 '단원이 늘어 자리가 밀려도 끝난 것으로 보는 안전망'을 쓰는데 잠금에는 그 안전망이 없어서,
+     화면에는 모두 ✔ 인데도 잠금은 '아직 안 끝났다'며 복습 칸을 막았어요.
+     ("보따리 학습이 다 안 되었다고 안 열려요") 이제 화면이 센 결과를 그대로 써요. */
+  const sunOpen = () => { try { if (window.__bdlUnitsDone != null) return window.__bdlUnitsDone;
+    const B = STATE.bdl, d = new Date(), t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     if (!B || !B.parts || B.d !== t) return true; return B.parts.filter(p => p.k === 'unit').every(p => (STATE.wlog || []).some(x => x.id === p.id && x.d === t)); } catch (e) { return true; } };
   const isSunRv = () => new Date().getDay() === 0;
   const get = () => { if (isSunRv()) return sunOpen();
@@ -11266,7 +11271,7 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
          오늘 할 것이 아예 없는 칸은 지나간 것으로 봐요. */
       if (p.k === 'mix') return p.steps.every(x => (R.dn || {})[x.k] === n || !rvTodo(x.k));
 
-      return (R.dn || {})[p.k] === n; } catch (e) { return false; } }
+      return (R.dn || {})[p.k] === n || !rvTodo(p.k); } catch (e) { return false; } }   /* BDLGO 2026-12-20: 단독 복습 칸도 같은 규칙 */
   /* 묶음 카드는 아직 안 한 것부터 열어요 */
   /* BDLUI 2026-12-20: 「보따리의 수학 칸이 학습 완료가 안 돼요」 고침
      보따리를 만들 때 칸마다 '몇 번째 단원인지(자리 번호)'를 굳혀서 적어 두었어요.
@@ -11277,8 +11282,15 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
      ★ 앞으로 단원을 더해도 보따리가 어긋나지 않아요. */
   const goOf = p => {
     if (p.k === 'unit') { try { const f = find(p.id); if (f) return 'today:' + f.g + ':' + f.ui + '_' + p.l; } catch (e) {} return p.go; }
-    if (p.k !== 'mix') return p.go; const R = STATE.rv || {}, n = dayN(new Date()), s = p.steps.find(x => (R.dn || {})[x.k] !== n) || p.steps[0]; return s.go; };
-  const subOf = p => { if (p.k !== 'mix') return p.s; const R = STATE.rv || {}, n = dayN(new Date()); return p.steps.length > 1 ? p.steps.map(x => ((R.dn || {})[x.k] === n ? '✓ ' : '') + x.t).join(' → ') : p.s; };
+    if (p.k !== 'mix') return p.go; const R = STATE.rv || {}, n = dayN(new Date());
+    /* BDLGO 2026-12-20: 묶음 칸을 누르면 '아직 안 한 복습'으로 가는데,
+       그 복습에 오늘 꺼낼 것이 없으면 들어가도 풀 문제가 없어 아무 일도 일어나지 않았어요.
+       ("눌러도 학습이 시작되지 않아요") 오늘 할 것이 있는 복습을 먼저 골라요. */
+    const s = p.steps.find(x => (R.dn || {})[x.k] !== n && rvTodo(x.k))
+           || p.steps.find(x => (R.dn || {})[x.k] !== n)
+           || p.steps[0];
+    return s.go; };
+  const subOf = p => { if (p.k !== 'mix') return p.s; const R = STATE.rv || {}, n = dayN(new Date()); return p.steps.length > 1 ? p.steps.map(x => (((R.dn || {})[x.k] === n || !rvTodo(x.k)) ? '✓ ' : '') + x.t).join(' → ') : p.s; };
 
   /* 일요일 첫 화면: 오늘의 학습 대신 보따리 */
   const css = document.createElement('style');
@@ -11292,8 +11304,11 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
   document.head.appendChild(css);
   function paint() { try { const app = document.getElementById('app'); if (!app) return;
       const home = app.querySelector('.moodrow') || app.querySelector('.todaybox'), on = isSun() && !!home;
-      document.body.classList.toggle('sunbdl', on); if (!on) return;
+      document.body.classList.toggle('sunbdl', on);
+      if (!on) { try { window.__bdlUnitsDone = null; } catch (e) {} return; }   /* BDLLOCK 2026-12-20 */
       const B = bag(), P = B.parts, done = P.map(isDone), nDone = done.filter(Boolean).length, all = P.length ? nDone === P.length : true;
+      /* BDLLOCK 2026-12-20: 단원 칸을 다 끝냈는지 — 복습 칸 잠금이 이 값을 그대로 써요 */
+      try { window.__bdlUnitsDone = P.every((p, i) => p.k !== 'unit' || done[i]); } catch (e) {}
       /* 게임: 복습(rv) 칸은 끝날 때 여기서 게임 세기를 해 줘요 (차시 칸은 원래처럼 차시를 끝낼 때 세요) */
       try { const M = mgState(); M.R = P.length - B.gr.length;   /* 남은 칸 수: 마지막 칸을 끝낼 때 꼭 게임이 열리게 */
         P.forEach((p, i) => { if (done[i] && B.gr.indexOf(i) < 0) { B.gr.push(i); /* 2026-11-15: 보따리 칸은 어떤 칸이든 게임 세기에 넣어요. 차시 칸은 '다시 풀기'라서
@@ -13383,7 +13398,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-20 (17)';
+const APPBUILD = '2026-12-20 (18)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
