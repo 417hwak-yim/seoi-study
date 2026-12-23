@@ -8055,7 +8055,7 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
   function remind(){ const t=today(), A=SNA(); A.rem=A.rem||{}; if(document.querySelector('.screm,.modal,#gacha')) return;
     const N=SCHOOL.find(x=>x.remind&&onDay(x,t)&&!SN(x.id).done&&!A.rem[t+x.id]); if(!N) return;
     A.rem[t+N.id]=1; save();
-    const w=document.createElement('div'); w.className='screm'; w.innerHTML='<div class="scremc"><div class="big">'+N.icon+'</div><h3>오늘은 '+E(N.title)+' 날!</h3><p>'+(N.time?E(N.time)+'에 ':'')+(N.place?E(N.place)+'로 가요. ':'')+(N.who?'('+E(N.who)+')':'')+'</p><button type="button" style="background:#C2410C;color:#fff" data-r="go">자세히 보기</button><button type="button" style="background:#eee;color:#444" data-r="x">알겠어요</button></div>';
+    const w=document.createElement('div'); w.className='screm'; w.innerHTML='<div class="scremc"><div class="big">'+N.icon+'</div><h3>오늘은 '+E(N.title)+' 날!</h3><p>'+(N.time?E(N.time)+'에 ':'')+(N.place?E(N.place)+(function(p){var s=String(p),c=s.charCodeAt(s.length-1)-44032,b=(c>=0&&c<11172)?c%28:0;return (b===0||b===8)?'로':'으로'})(N.place)+' 가요. ':'')+(N.who?'('+E(N.who)+')':'')+'</p><button type="button" style="background:#C2410C;color:#fff" data-r="go">자세히 보기</button><button type="button" style="background:#eee;color:#444" data-r="x">알겠어요</button></div>';
     w.onclick=e=>{ const b=e.target.closest('[data-r]'); if(!b) return; w.remove(); if(b.dataset.r==='go') route('school',N.id); };
     document.body.appendChild(w); }
 
@@ -13425,7 +13425,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-21 (23)';
+const APPBUILD = '2026-12-23 (24)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
