@@ -13425,7 +13425,7 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-23 (24)';
+const APPBUILD = '2026-12-23 (25)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -14417,6 +14417,62 @@ stQuiz=function(u,l){
 })();
 </script>
 <!-- ===== MGTOP 끝 ===== -->
+<!-- ===== Q3LOCK 2026-12-23: 고르기 문제는 3초 동안 못 누르게 (찍고 넘기지 않게) =====
+     끄려면 주소 끝에 ?nolock=1 을 붙여요. -->
+<style>
+.q3msg{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 2px;font-weight:800;color:#5b6378}
+.q3msg .q3num{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border:2.5px solid #1B2750;border-radius:12px;background:#FFC83A;color:#1B2750;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.q3msg.go{color:#2E9B57}
+.q3msg.go .q3num{background:#2E9B57;color:#fff;border-color:#1d6b3d}
+.choices.q3wait .choice{opacity:.42}
+@media (prefers-reduced-motion:no-preference){ .q3msg.go .q3num{animation:q3pop .35s ease-out} }
+@keyframes q3pop{from{transform:scale(.7)}to{transform:scale(1)}}
+</style>
+<script>
+(function(){
+  if(typeof bindQ!=='function') return;
+  var off=false; try{ off=/[?&]nolock=1/.test(location.search); }catch(e){}
+  if(off) return;
+  var SEC=3, gen=0;
+
+  function arm(){
+    var box=document.querySelector('.choices'); if(!box) return;
+    if(box.dataset.q3) return;                 /* 한 화면에 한 번만 */
+    box.dataset.q3='1';
+    var bs=[].slice.call(box.querySelectorAll('.choice'));
+    if(!bs.length) return;
+    var mine=++gen;
+
+    var msg=document.createElement('div');
+    msg.className='q3msg'; msg.setAttribute('role','status');
+    msg.innerHTML='<span>문제를 잘 읽어요</span><span class="q3num">'+SEC+'</span>';
+    box.parentNode.insertBefore(msg,box);
+    box.classList.add('q3wait');
+    bs.forEach(function(b){ b.disabled=true; });
+
+    var left=SEC;
+    var t=setInterval(function(){
+      if(mine!==gen){ clearInterval(t); return; }          /* 다음 문제로 넘어갔어요 */
+      if(!document.body.contains(box)){ clearInterval(t); return; }
+      left--;
+      if(left>0){ var n=msg.querySelector('.q3num'); if(n) n.textContent=left; return; }
+      clearInterval(t);
+      bs.forEach(function(b){ b.disabled=false; });
+      box.classList.remove('q3wait');
+      msg.className='q3msg go';
+      msg.innerHTML='<span class="q3num">👀</span><span>이제 골라요!</span>';
+    },1000);
+  }
+
+  var _bindQ=bindQ;
+  bindQ=function(q){
+    var r=_bindQ.apply(this,arguments);
+    try{ if(q&&q.t==='c') arm(); }catch(e){}
+    return r;
+  };
+})();
+</script>
+<!-- ===== Q3LOCK 끝 ===== -->
 </body>
 
 
