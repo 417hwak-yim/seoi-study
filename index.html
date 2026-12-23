@@ -5433,9 +5433,34 @@ const MGXMAS="\u003cscript\u003e(function(){var on=false;try{on=new Date().getMo
  +"g.innerHTML=gh;var gl=document.createElement('div');gl.className='xmas-glow';"
  +"function add(){var b=document.body||document.documentElement;b.appendChild(gl);b.appendChild(w);b.appendChild(g);}"
  +"if(document.body)add();else document.addEventListener('DOMContentLoaded',add);})();\u003c/script\u003e";
+const MGWINTER="\u003cscript\u003e(function(){var on=false;try{on=new Date().getMonth()===0;}catch(e){}"
+ +"try{if(/snow=1/.test(location.search))on=true;}catch(e){}"
+ +"try{if(parent&&parent.location&&/snow=1/.test(parent.location.search))on=true;}catch(e){}"
+ +"try{if(parent&&parent.document&&parent.document.documentElement.classList.contains('winter'))on=true;}catch(e){}"
+ +"try{window.__WINTER=on;}catch(e){}"
+ +"if(!on)return;"
+ +"var st=document.createElement('style');"
+ +"st.textContent='.wi-snow{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2147483000;overflow:hidden}"
+ +".wi-snow i{position:absolute;top:-16px;color:#fff;opacity:.85;font-style:normal;animation:wfall linear infinite}"
+ +"@keyframes wfall{from{transform:translate3d(0,-16px,0)}to{transform:translate3d(14px,105vh,0)}}"
+ +".wi-ice{position:fixed;left:0;right:0;top:0;height:30px;pointer-events:none;z-index:2147483000}"
+ +".wi-ice .ledge{position:absolute;left:0;right:0;top:0;height:7px;background:linear-gradient(180deg,#fff,#DCEEFB);box-shadow:0 1px 3px rgba(90,140,180,.35)}"
+ +".wi-ice b{position:absolute!important;top:6px!important;width:0!important;height:0!important;border-left:4px solid transparent;border-right:4px solid transparent;border-top:14px solid rgba(214,238,252,.92);filter:drop-shadow(0 1px 2px rgba(90,140,180,.4));animation:wdrip 2.6s ease-in-out infinite alternate}"
+ +"@keyframes wdrip{from{opacity:.72}to{opacity:1}}"
+ +".wi-glow{position:fixed;left:0;right:0;top:0;height:38vh;pointer-events:none;z-index:2147482999;background:radial-gradient(120% 70% at 50% 0%,rgba(190,225,250,.26),rgba(190,225,250,0) 72%)}';"
+ +"(document.head||document.documentElement).appendChild(st);"
+ +"var w=document.createElement('div');w.className='wi-snow';var h='';"
+ +"for(var i=0;i\u003c11;i++){h+='\u003ci style=\u0022left:'+Math.round(Math.random()*95)+'%;font-size:'+(10+Math.round(Math.random()*8))+'px;animation-duration:'+(7+Math.random()*7).toFixed(1)+'s;animation-delay:-'+(Math.random()*9).toFixed(1)+'s\u0022\u003e\u2744\u003c/i\u003e';}"
+ +"w.innerHTML=h;var g=document.createElement('div');g.className='wi-ice';"
+ +"var gh='\u003cspan class=\u0022ledge\u0022\u003e\u003c/span\u003e';"
+ +"for(var j=0;j\u003c16;j++){gh+='\u003cb style=\u0022left:'+(2+j*6.3).toFixed(1)+'%;border-top-width:'+(9+(j%4)*4)+'px;animation-delay:-'+(j*0.21).toFixed(2)+'s\u0022\u003e\u003c/b\u003e';}"
+ +"g.innerHTML=gh;var gl=document.createElement('div');gl.className='wi-glow';"
+ +"function add(){var b=document.body||document.documentElement;b.appendChild(gl);b.appendChild(w);b.appendChild(g);}"
+ +"if(document.body)add();else document.addEventListener('DOMContentLoaded',add);})();\u003c/script\u003e";
+
 const MGEXT={};   /* 따로 뺀 큰 게임 파일 (index.html 옆에 함께 올려요) */
 const MGREADY="\u003cscript\u003e\n/* MGREADY 2026-12-14: 게임이 「손가락을 받을 채비」가 끝났다고 공부방에 알려요.\n   까닭: 글(HTML)만 다 읽혀도 게임 코드가 아직 안 돌면 눌러도 아무 일이 안 일어나요.\n   화면은 보이니 아이는 눌러 보고 「터치가 안 돼요」 하게 되지요.\n   이제 게임이 누르기·끌기를 받는 자리를 처음 만들면 그때 공부방에 알리고,\n   공부방은 그 신호를 받고 나서 가림막을 걷어요. */\n(function(){\n var sent=false;\n function tell(){ if(sent) return; sent=true; try{ parent.postMessage({__mgready:1},'*'); }catch(e){} }\n try{\n  var P=EventTarget.prototype, orig=P.addEventListener, RX=/^(pointerdown|touchstart|mousedown|click)$/i;\n  P.addEventListener=function(t,f,o){ try{ if(f&&RX.test(String(t))) setTimeout(tell,0); }catch(e){} return orig.call(this,t,f,o); };\n }catch(e){}\n /* onclick 으로만 받는 게임도 있으니, 다 읽히면 조금 뒤에 알려요 */\n function done(){ setTimeout(tell,80); }\n if(document.readyState==='complete') done(); else { try{ addEventListener('load',done); }catch(e){} }\n /* 아무 소식이 없어도 4초 뒤에는 알려요 (게임이 영영 안 열리는 일은 없게) */\n setTimeout(tell,4000);\n})();\n\u003c/script\u003e";
-const MGSD=k=>{ const s=MGSRCGET()[k], m=/\u003chead[^\u003e]*\u003e/i.exec(s), G=MGGUARD+MGXMAS+MGREADY; return m?s.slice(0,m.index+m[0].length)+G+s.slice(m.index+m[0].length):G+s; };
+const MGSD=k=>{ const s=MGSRCGET()[k], m=/\u003chead[^\u003e]*\u003e/i.exec(s), G=MGGUARD+MGXMAS+MGWINTER+MGREADY; return m?s.slice(0,m.index+m[0].length)+G+s.slice(m.index+m[0].length):G+s; };
 
 /* 2026-11-15: 큰 보드게임(하늘 기계섬 잇기·훈민 큐브)은 따로 만든 파일을 작은 창 안에서 그대로 열어요.
    공부가 아니라 그냥 재미로 하는 놀이라, 시간 제한도 도장도 없어요. */
@@ -13257,6 +13282,142 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
   };
 })();
 </script>
+<!-- ===== 1월 눈 나라 눈덩이 뽑기판 (2026-12-24) ===== -->
+<script>
+/* 1월 한 달 동안 게임 뽑기판이 눈 나라 눈덩이 굴리기로 바뀌어요.
+   (평소 뽑기판 코드도, 12월 선물 뽑기 코드도 그대로 두고, 1월에만 이 판이 대신 나와요.
+    ?snow=1 로 미리 볼 수 있고 ?snow=0 으로 끌 수 있어요)
+   눈덩이는 바깥 그림 없이 CSS 와 SVG 로만 그려요. */
+(function(){
+  var on=false;
+  try{ on = new Date().getMonth()===0; }catch(e){}
+  try{ if(/snow=1/.test(location.search)) on=true; if(/snow=0/.test(location.search)) on=false; }catch(e){}
+  if(!on || typeof mgOffer!=='function') return;
+
+  var N=20, COL=['#2E86C1','#4FA3D1','#6FB7C9','#3F8FA8','#5C9FD6'];
+  var css=document.createElement('style');
+  css.textContent=
+    '#snowg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:linear-gradient(180deg,#8EC5E8 0%,#BFE0F4 48%,#EAF5FD 100%);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}'
+   +'#snowg .sg{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:2}'
+   +'#snowg .srib{padding:9px 24px;border-radius:999px;background:linear-gradient(90deg,#2E86C1,#7FC8E8);color:#fff;font-weight:800;font-size:19px;box-shadow:0 3px 0 rgba(30,70,110,.25)}'
+   +'#snowg .ssub{margin:0;color:#1C4C70;font-size:14px;font-weight:700;text-align:center}'
+   +'#snowg .srow{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}'
+   +'#snowg .sslot{border:2px solid var(--c);border-radius:10px;background:rgba(255,255,255,.93);padding:4px 0;text-align:center}'
+   +'#snowg .sslot b{display:block;font-size:10px;color:#2B4257}#snowg .sslot span{font-size:19px;line-height:1.2}'
+   +'#snowg .shill{position:relative;width:100%;padding:12px 9px 16px;border-radius:16px;background:linear-gradient(180deg,#2B6690 0%,#3B82AE 52%,#56A0C8 100%);border:3px solid #E6F3FB;box-shadow:0 6px 0 rgba(30,70,105,.3);display:grid;grid-template-columns:repeat(4,1fr);gap:9px}'
+   +'#snowg .sb{position:relative;z-index:2;aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 34% 29%,#fff 0 36%,#F0F7FD 54%,#CADFF0 86%,#AFCDE4 100%);box-shadow:inset -3px -4px 7px rgba(130,175,210,.34),0 3px 0 rgba(120,160,195,.3)}'
+   +'#snowg .sb::before{content:"";position:absolute;left:24%;top:20%;width:17%;height:13%;border-radius:50%;background:#fff;opacity:.95;transform:rotate(-18deg)}'
+   +'#snowg .sb:nth-child(3n){transform:scale(.93)}#snowg .sb:nth-child(4n+1){transform:scale(1.03)}'
+   +'#snowg .sb:active{box-shadow:inset -3px -4px 7px rgba(130,175,210,.34),0 1px 0 rgba(120,160,195,.3)}'
+   +'#snowg .sb.open{background:#DCEEFB;box-shadow:inset 0 2px 5px rgba(110,155,195,.35);cursor:default;transform:none}'
+   +'#snowg .sb.open::before{display:none}'
+   +'#snowg .sb{box-shadow:inset -3px -4px 7px rgba(110,160,200,.38),0 3px 0 rgba(40,90,130,.35)}'
+   +'#snowg .sb .em{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-size:min(7vw,26px);z-index:3}'
+   +'#snowg .sb .sfl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none}'
+   +'#snowg .sb.open .sfl{display:none}'
+   +'#snowg .sb.pop .em{animation:spop .5s cubic-bezier(.3,1.7,.5,1)}@keyframes spop{0%{transform:translateY(-50%) scale(.2)}100%{transform:translateY(-50%) scale(1)}}'
+   +'#snowg .stip{padding:7px 16px;border-radius:999px;background:#fff;border:2px solid #2E86C1;color:#1C5C86;font-size:15px;font-weight:800;animation:sbob 1s infinite alternate}@keyframes sbob{to{transform:translateY(-3px)}}'
+   +'#snowg .ssnow{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;border-radius:16px}'
+   +'#snowg .ssnow i{position:absolute;top:-14px;color:#fff;opacity:.95;font-style:normal;text-shadow:0 1px 2px rgba(90,140,180,.3);animation:sgf linear infinite}'
+   +'@keyframes sgf{from{transform:translate3d(0,-14px,0)}to{transform:translate3d(10px,320px,0)}}'
+   +'#snowg .ssky{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:1}'
+   +'#snowg .ssky i{position:absolute;top:-16px;color:#fff;opacity:.95;font-style:normal;text-shadow:0 1px 3px rgba(70,120,160,.4);animation:ssky linear infinite}'
+   +'@keyframes ssky{from{transform:translate3d(0,-16px,0)}to{transform:translate3d(20px,104vh,0)}}'
+   /* 판 아래에 눈 언덕 두 개를 그려 「눈 나라」 느낌을 내요 */
+   +'#snowg .shill::after{content:"";z-index:0;position:absolute;left:0;right:0;bottom:0;height:30%;border-radius:0 0 13px 13px;pointer-events:none;background:radial-gradient(60% 100% at 22% 118%,#fff 0 72%,transparent 73%),radial-gradient(62% 100% at 78% 122%,#F4FAFF 0 72%,transparent 73%);opacity:.85}'
+   +'#snowg .sover{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5;background:rgba(20,55,85,.46);display:flex;align-items:center;justify-content:center;padding:16px}'
+   +'#snowg .sover[hidden]{display:none}'
+   +'#snowg .scard{width:100%;max-width:300px;background:#fff;border:3px solid var(--c);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 0 rgba(30,70,110,.2)}'
+   +'#snowg .scard .lbl{font-size:13px;color:#5b6378;font-weight:700}'
+   +'#snowg .scard .ic{font-size:46px;line-height:1.25}'
+   +'#snowg .scard .nm{font-size:19px;font-weight:800;color:#1C4C70}'
+   +'#snowg .scard .sec{margin:4px 0 10px;font-size:13px;color:#5b6378;font-weight:700}'
+   +'#snowg .scard button{display:block;width:100%;margin-top:7px;padding:11px;border-radius:12px;border:0;font-size:16px;font-weight:800;cursor:pointer}'
+   +'#snowg .scard .go{background:#2E86C1;color:#fff}#snowg .scard .later{background:#EEF2F8;color:#4a5568}';
+  document.head.appendChild(css);
+
+  var AC=null;
+  function tone(f,t0,dur,type,vol){ try{ AC=(AC&&!AC.__quiet&&AC.state!=='closed')?AC:new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+t0; o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(vol||.06,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+.02); }catch(e){} }
+  var chime=function(){ tone(1568,0,.45,'sine',.055); tone(1175,.09,.45,'sine',.045); };
+  var sparkle=function(){ [784,988,1175,1568].forEach(function(f,i){ tone(f,i*.09,.28,'sine',.055); }); };
+
+  function em(k){ try{ return (MGAMES[k]||['🎮'])[0]; }catch(e){ return '🎮'; } }
+
+  /* 눈송이: 칸마다 가지 수와 크기가 조금씩 달라요 */
+  function FLAKE(j){
+    var sz=[52,58,46,62][j%4], arms=[6,6,8,6][j%4], col=['#7FB5DC','#6AA8D4','#8FC2E4','#74AEDA'][j%4], g='';
+    for(var i=0;i<arms;i++){
+      var a=(360/arms)*i;
+      g+='<g transform="rotate('+a+')">'
+        +'<line x1="0" y1="0" x2="0" y2="-40" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/>'
+        +'<line x1="0" y1="-22" x2="-11" y2="-31" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>'
+        +'<line x1="0" y1="-22" x2="11" y2="-31" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>'
+        +'</g>';
+    }
+    return '<svg class="sfl" viewBox="-50 -50 100 100" width="'+sz+'%" aria-hidden="true">'+g
+      +'<circle r="7" fill="'+col+'"/></svg>';
+  }
+
+  function dayKey(){ try{ return dkey(new Date()); }catch(e){ var n=new Date(); return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate(); } }
+  function board(){ var d=dayKey(), B=STATE.sgb; if(!B||B.d!==d||!B.t||Object.keys(B.t).length>=N) B=STATE.sgb={d:d,t:{},g:[]}; B.g=B.g||[]; return B; }
+
+  var busy=false;
+  /* 일요일(보따리)엔 눈덩이 뽑기 대신 게임을 구른대로 골라요 (2026-12-06 SUNXG 와 같은 까닭) */
+  var _sunOffer=mgOffer;
+  mgOffer=function(){
+    try{ if(new Date().getDay()===0 && typeof _sunOffer==='function') return _sunOffer.apply(this,arguments); }catch(e){}
+    var M=mgState(), p=M&&M.pend;
+    if(!p||busy||document.getElementById('snowg')||document.getElementById('mg-modal')) return;
+    busy=true;
+    var B=board(), G=(MGAMES[p.k]||['🎮','게임']), col=COL[B.g.length%COL.length];
+    var slots=''; var s=Math.max(0,B.g.length-5);
+    for(var i=0;i<5;i++){ var n=s+i, k=B.g[n];
+      slots+='<div class="sslot" style="--c:'+COL[n%COL.length]+'"><b>'+(n+1)+'번째</b><span>'+(k?em(k):'?')+'</span></div>'; }
+    var cells='';
+    for(var j=0;j<N;j++){ var t=B.t[j];
+      cells += t ? '<button class="sb open" type="button" disabled aria-label="굴린 눈덩이"><span class="em">'+em(t)+'</span></button>'
+                 : '<button class="sb" type="button" data-i="'+j+'" aria-label="'+(j+1)+'번 눈덩이 굴리기">'+FLAKE(j)+'</button>'; }
+    var snow=''; for(var q=0;q<9;q++){ snow+='<i style="left:'+Math.round(Math.random()*94)+'%;font-size:'+(8+Math.round(Math.random()*5))+'px;animation-duration:'+(5+Math.random()*5).toFixed(1)+'s;animation-delay:-'+(Math.random()*6).toFixed(1)+'s">❄</i>'; }
+    var sky=''; for(var q2=0;q2<22;q2++){ sky+='<i style="left:'+Math.round(Math.random()*97)+'%;font-size:'+(7+Math.round(Math.random()*7))+'px;animation-duration:'+(8+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*11).toFixed(1)+'s">❄</i>'; }
+
+    var el=document.createElement('div'); el.id='snowg';
+    el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','눈 나라 눈덩이 굴리기');
+    el.innerHTML='<div class="ssky">'+sky+'</div><div class="sg"><div class="srib">⛄ 눈 나라 눈덩이 굴리기</div>'
+      +'<p class="ssub">공부 끝! 눈덩이를 하나 굴리면 게임이 나와요</p>'
+      +'<div class="srow">'+slots+'</div>'
+      +'<div class="shill">'+cells+'<div class="ssnow">'+snow+'</div></div>'
+      +'<div class="stip">마음에 드는 눈덩이를 굴려 봐!</div></div>'
+      +'<div class="sover" hidden><div class="scard" style="--c:'+col+'"><div class="lbl">눈덩이 속에서…</div>'
+      +'<div class="ic">'+G[0]+'</div><div class="nm">'+G[1]+'</div>'
+      +'<div class="sec">'+p.sec+'초 동안 할 수 있어요</div>'
+      +'<button class="go" id="sg-go">🎮 지금 할래요</button>'
+      +'<button class="later" id="sg-later">나중에 할래요</button></div></div>';
+    document.body.appendChild(el); document.body.style.overflow='hidden';
+    chime();
+
+    var close=function(){ busy=false; el.remove(); document.body.style.overflow='';
+      try{ document.querySelectorAll('[data-go="mg"]').forEach(function(b){ b.remove(); }); }catch(e){} };
+
+    el.addEventListener('click', function(e){
+      var b=e.target.closest ? e.target.closest('.sb[data-i]') : null;
+      if(!b) return;
+      var idx=+b.dataset.i;
+      B.t[idx]=p.k; B.g.push(p.k);
+      try{ persist(); }catch(e2){}
+      b.classList.add('open','pop'); b.removeAttribute('data-i'); b.disabled=true;
+      b.innerHTML='<span class="em">'+G[0]+'</span>';
+      sparkle();
+      setTimeout(function(){ var ov=el.querySelector('.sover'); if(ov) ov.hidden=false; }, 520);
+    });
+
+    el.querySelector('#sg-go').onclick=function(){ var k=p.k, sec=p.sec; M.pend=null; try{ persist(); }catch(e){} close(); try{ mgPlay(k,sec); }catch(e){} };
+    el.querySelector('#sg-later').onclick=function(){ M.pend=null; try{ persist(); }catch(e){} close(); };
+  };
+})();
+</script>
+
 <script>
 /* ===== GAMEFIX 2026-11-24: 오늘의 학습을 다 끝낸 날에는 게임이 꼭 한 번 열려요 =====
    원래는 「2~3개마다」 또는 「남은 학습이 1개일 때」 게임을 열었어요. 그런데 마지막 칸이
