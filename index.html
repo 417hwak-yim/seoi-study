@@ -14047,7 +14047,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-25 (32)';
+const APPBUILD = '2026-12-25 (33)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -16000,6 +16000,7 @@ stQuiz=function(u,l){
   try { if (/al=0/.test(location.search)) return; } catch(e){}
   /* 차례와 띠 색 (공부방 과목 색과 같은 결로 골랐어요) */
   var ORDER = [
+    { c: 'scban',  u: '#C2692E' },
     { c: 'nybar',  u: '#E0A32E' },
     { c: 'grbar',  u: '#3D7BF2' },
     { c: 'ntbar',  u: '#E0457B' },
@@ -16041,12 +16042,24 @@ stQuiz=function(u,l){
     } catch(e){}
   }
 
-  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments);
-      try { if (!SUBJ[subj]) setTimeout(gather, 0); } catch(e){}
-      return r; }; }
-  try { [0, 300, 700, 1200, 1800, 2600].forEach(function(t){ setTimeout(gather, t); }); } catch(e){}
+  /* 이달의 보물은 오늘의 학습을 다 하고 보는 것이라 그 아래로 옮겨요 */
+  function moveTr(){
+    try {
+      var app = document.getElementById('app'); if (!app) return;
+      var tr = app.querySelector('.mtree'); if (!tr) return;
+      var box = app.querySelector('.todaybox'); if (!box) return;
+      if (tr.previousElementSibling === box) return;
+      box.insertAdjacentElement('afterend', tr);
+    } catch(e){}
+  }
+  function tidy(){ gather(); moveTr(); }
 
-  window.__al = { gather: gather };
+  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments);
+      try { if (!SUBJ[subj]) setTimeout(tidy, 0); } catch(e){}
+      return r; }; }
+  try { [0, 300, 700, 1200, 1800, 2600].forEach(function(t){ setTimeout(tidy, t); }); } catch(e){}
+
+  window.__al = { gather: gather, moveTr: moveTr, tidy: tidy };
 })();
 </script>
 <style>
@@ -16072,6 +16085,9 @@ stQuiz=function(u,l){
 #app .albox .grbar .grb2 span,
 #app .albox .ntbar .ntb2 span,
 #app .albox .wbbar2 .wb2 span{font-size:.8rem;color:var(--soft);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .albox .scban .scone{flex:1 1 auto;min-width:0;font-weight:700;font-size:.94rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .albox .scban .scone .sclb{color:var(--soft) !important;font-weight:400}
+#app .albox .scban .scbdg{background:transparent !important;border:0 !important;box-shadow:none !important;width:auto !important;height:auto !important;min-width:0 !important;padding:0 !important;line-height:1 !important}
 /* 화살표 */
 #app .albox .alin > * > :last-child{flex:none !important;color:var(--u) !important;font-size:1rem !important;opacity:1 !important}
 /* 좁은 화면에서는 오늘의 학습 카드와 똑같이 작게, 설명은 감춰요 */
@@ -16084,7 +16100,8 @@ stQuiz=function(u,l){
   #app .albox .nybar .nyb2 b,
   #app .albox .grbar .grb2 b,
   #app .albox .ntbar .ntb2 b,
-  #app .albox .wbbar2 .wb2 b{font-size:.84rem}
+  #app .albox .wbbar2 .wb2 b,
+  #app .albox .scban .scone{font-size:.84rem}
   #app .albox .nybar .nyb2 span,
   #app .albox .grbar .grb2 span,
   #app .albox .ntbar .ntb2 span,
