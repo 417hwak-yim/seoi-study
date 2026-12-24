@@ -15095,6 +15095,278 @@ stQuiz=function(u,l){
 })();
 </script>
 <!-- ===== Q3LOCK 끝 ===== -->
+<!-- ===== NEWYEAR 2026-12-24 시작: 새해 맞이 화면 ===== -->
+<script>
+/* ===== 새해 맞이 화면 (2026-12-24) =====
+   1월 한 달 동안 처음 화면 맨 위에 해돋이 띠가 떠요.
+   지난해 기록을 숫자로 돌아보고, 그 숫자에 맞춰 칭찬해 주고,
+   올해 하고 싶은 일을 적어 두는 화면이에요.
+   숫자는 이미 쌓여 있던 기록(STATE.days · STATE.tr.days · 복습 노트)에서 가져와요.
+   미리 보기 ?ny=1 · 끄기 ?ny=0 */
+(function(){
+  if (window.__ny) return;
+  var SIMPLE = true;    /*KIDSIMPLE*/
+  var Y = 2027, PY = 2026;
+
+  function NS(){ var S = STATE.ny = STATE.ny || {}; S[Y] = S[Y] || { w: ['', '', ''], pick: [] }; return S[Y]; }
+  function nm(){ try { return (KID && KID.name) || ''; } catch(e){ return ''; } }
+  function ya(){ try { return (KID && KID.ya) || (nm() + '야'); } catch(e){ return nm() + '야'; } }
+  function say(k){ try { if (typeof sfx === 'function') sfx(k); } catch(e){} }
+
+  function onNow(){
+    var on = false;
+    try { var d = new Date(); on = (d.getFullYear() === Y && d.getMonth() === 0); } catch(e){}
+    try { if (/ny=1/.test(location.search)) on = true; if (/ny=0/.test(location.search)) on = false; } catch(e){}
+    return on;
+  }
+
+  function stats(){
+    var D = {}; try { D = STATE.days || {}; } catch(e){}
+    var pre = PY + '-', ks = Object.keys(D).filter(function(k){ return k.indexOf(pre) === 0; }).sort();
+    var les = 0, byM = {}, bestDay = null;
+    ks.forEach(function(k){
+      var v = +D[k] || 0; les += v;
+      var m = +k.slice(5, 7); byM[m] = (byM[m] || 0) + v;
+      if (!bestDay || v > bestDay.v) bestDay = { k: k, v: v };
+    });
+    var run = 0, best = 0, prev = null;
+    ks.forEach(function(k){
+      var t = Date.parse(k);
+      if (prev !== null && Math.round((t - prev) / 864e5) === 1) run++; else run = 1;
+      prev = t; if (run > best) best = run;
+    });
+    var topM = null;
+    Object.keys(byM).forEach(function(m){ if (topM === null || byM[m] > byM[topM]) topM = m; });
+    var tr = 0;
+    try { tr = Object.keys((STATE.tr && STATE.tr.days) || {}).filter(function(k){ return k.indexOf(pre) === 0; }).length; } catch(e){}
+    var words = 0, grad = 0;
+    try { var R = window.__rv.RV(); words = Object.keys(R.w || {}).length; grad = R.grad || 0; } catch(e){}
+    return { days: ks.length, les: les, streak: best, tr: tr, topM: topM, topMv: topM ? byM[topM] : 0, bestDay: bestDay, words: words, grad: grad };
+  }
+
+  /* 숫자에 맞춰 골라 주는 칭찬 */
+  function praise(T){
+    var n = nm(), out = [];
+    if (T.streak >= 20) out.push('하루도 거르지 않고 <b>' + T.streak + '일</b>을 이어 간 적이 있어요. 어른도 쉽지 않은 일이에요. 정말 대단해요!');
+    else if (T.streak >= 10) out.push('<b>' + T.streak + '일</b>을 내리 이어 갔어요. 꾸준함이 가장 큰 힘이에요. 멋져요!');
+    else if (T.streak >= 3) out.push('<b>' + T.streak + '일</b>을 이어서 했어요. 하루하루가 쌓이고 있어요.');
+    if (T.les >= 500) out.push('끝낸 학습이 <b>' + T.les + '차시</b>예요. 책으로 치면 몇 권 분량이에요. 어마어마해요!');
+    else if (T.les >= 100) out.push('끝낸 학습이 <b>' + T.les + '차시</b>나 돼요. 하나하나 다 ' + n + '가 직접 한 거예요.');
+    else if (T.les > 0) out.push('<b>' + T.les + '차시</b>를 끝냈어요. 첫걸음을 잘 뗐어요!');
+    if (T.tr >= 40) out.push('보물도 <b>' + T.tr + '개</b>나 모았어요. 그날그날 할 일을 끝까지 해냈다는 뜻이에요.');
+    else if (T.tr > 0) out.push('보물을 <b>' + T.tr + '개</b> 모았어요. 하나하나가 끝까지 해낸 날이에요.');
+    if (!SIMPLE && T.grad >= 10) out.push('틀렸던 문제를 <b>' + T.grad + '개</b>나 다시 풀어서 내 것으로 만들었어요. 틀린 걸 그냥 두지 않는 게 진짜 실력이에요.');
+    if (!SIMPLE && T.words >= 50) out.push('영어 낱말도 <b>' + T.words + '개</b>를 익혔어요.');
+    return out;
+  }
+
+  var CHEER = [
+    '새해에도 어려운 게 나올 거예요. 그래도 괜찮아요.',
+    '틀려도 괜찮고, 천천히 해도 괜찮아요.',
+    '어제보다 한 걸음이면 충분해요.'
+  ];
+
+  var WISH = [
+    ['🏫', '학교 잘 다니기'], ['✍️', '내 이름 예쁘게 쓰기'], ['📚', '책 많이 읽기'],
+    ['🔢', '숫자 100까지 세기'], ['🎨', '그림 많이 그리기'], ['🦷', '이 잘 닦기'],
+    ['🥦', '골고루 먹기'], ['🤝', '친구랑 사이좋게'], ['🎹', '노래 많이 부르기']
+  ];
+
+  /* 일월오봉도 (바깥 그림 파일 없이 SVG 로만 그려요)
+     한국민족문화대백과사전: "해는 중앙 봉우리의 오른편에 위치한 두 작은 봉우리 사이의 하늘에,
+     달은 왼편의 두 작은 봉우리 사이의 하늘에 떠 있다."
+     가운데 가장 큰 봉우리 + 양쪽에 작은 봉우리 둘씩(다섯 봉우리), 양쪽 폭포, 아래 물결,
+     양쪽 구석 바위 위에 소나무 한 쌍. */
+  var SUN =
+    '<svg class="nysun" viewBox="0 0 320 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<defs>' +
+    '<linearGradient id="nysky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17374F"/><stop offset="1" stop-color="#2E5F72"/></linearGradient>' +
+    '<linearGradient id="nypk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A8E7E"/><stop offset="1" stop-color="#1F4F48"/></linearGradient>' +
+    '<linearGradient id="nypk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A7668"/><stop offset="1" stop-color="#17403A"/></linearGradient>' +
+    '<radialGradient id="nyhalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C9A0" stop-opacity=".55"/><stop offset="1" stop-color="#F2C9A0" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
+    '<rect width="320" height="172" fill="url(#nysky)"/>' +
+    /* 달 (왼편) · 해 (오른편) */
+    '<circle cx="80" cy="36" r="13" fill="#F6F2E4"/>' +
+    '<circle class="nyhalo" cx="240" cy="36" r="30" fill="url(#nyhalo)"/>' +
+    '<circle cx="240" cy="36" r="13" fill="#D43A2E"/>' +
+    /* 다섯 봉우리: 바깥 작은 둘 · 안쪽 작은 둘 · 가운데 큰 하나 */
+    '<path d="M4 118 L52 54 L100 118 Z" fill="url(#nypk2)" stroke="#0E2F2B" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M220 118 L268 54 L316 118 Z" fill="url(#nypk2)" stroke="#0E2F2B" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M56 118 L108 44 L160 118 Z" fill="url(#nypk)" stroke="#0E2F2B" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M160 118 L212 44 L264 118 Z" fill="url(#nypk)" stroke="#0E2F2B" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M96 118 L160 20 L224 118 Z" fill="url(#nypk)" stroke="#0E2F2B" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M160 20 L182 54 L160 48 L138 54 Z" fill="#CFE6DD" opacity=".55"/>' +
+    /* 폭포 두 줄기 */
+    '<path d="M74 78 L82 78 L80 92 L86 92 L83 110 L73 110 L77 92 L72 92 Z" fill="#EAF4F8" opacity=".92"/>' +
+    '<path d="M238 78 L246 78 L243 92 L249 92 L246 110 L236 110 L240 92 L235 92 Z" fill="#EAF4F8" opacity=".92"/>' +
+    /* 물결 */
+    '<rect y="112" width="320" height="60" fill="#2F5F94"/>' +
+    '<g fill="none" stroke="#EAF4F8" stroke-width="1.6" opacity=".85">' +
+    '<path d="M-4 120 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>' +
+    '<path d="M6 131 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>' +
+    '<path d="M-4 142 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>' +
+    '<path d="M6 153 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>' +
+    '<path d="M-4 164 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>' +
+    '</g>' +
+    /* 양쪽 구석 바위 위 소나무 */
+    /* 양쪽 구석 바위 위 소나무 한 쌍 (층층이 퍼진 솔잎) */
+    '<g><path d="M0 126 q20 -12 42 -3 l0 25 l-42 0 Z" fill="#2B4A50"/>' +
+    '<path d="M26 124 q-4 -24 1 -40 q-5 -14 2 -26" fill="none" stroke="#8B4A2B" stroke-width="5" stroke-linecap="round"/>' +
+    '<ellipse cx="28" cy="58" rx="19" ry="7" fill="#1F6B3A"/>' +
+    '<ellipse cx="25" cy="74" rx="24" ry="8" fill="#2B7F49"/>' +
+    '<ellipse cx="27" cy="90" rx="20" ry="7" fill="#1F6B3A"/>' +
+    '<ellipse cx="24" cy="104" rx="15" ry="6" fill="#2B7F49"/></g>' +
+    '<g><path d="M320 126 q-20 -12 -42 -3 l0 25 l42 0 Z" fill="#2B4A50"/>' +
+    '<path d="M294 124 q4 -24 -1 -40 q5 -14 -2 -26" fill="none" stroke="#8B4A2B" stroke-width="5" stroke-linecap="round"/>' +
+    '<ellipse cx="292" cy="58" rx="19" ry="7" fill="#1F6B3A"/>' +
+    '<ellipse cx="295" cy="74" rx="24" ry="8" fill="#2B7F49"/>' +
+    '<ellipse cx="293" cy="90" rx="20" ry="7" fill="#1F6B3A"/>' +
+    '<ellipse cx="296" cy="104" rx="15" ry="6" fill="#2B7F49"/></g>' +
+    '</svg>';
+
+  function tile(ic, lab, v, u){
+    if (!v) return '';
+    return '<div class="nyt"><span class="nyi">' + ic + '</span><b class="nyv">' + v + '</b><span class="nyu">' + u + '</span><span class="nyl">' + lab + '</span></div>';
+  }
+
+  function view(){
+    var S = NS(), T = stats(), n = nm();
+    var done = SIMPLE ? (S.pick || []).length >= 1 : (S.w || []).some(function(x){ return (x || '').trim(); });
+    var tiles = tile('📅', '공부한 날', T.days, '일') + tile('📝', '끝낸 학습', T.les, '차시') +
+                tile('🔥', '가장 길게 이어 간 날', T.streak, '일') + tile('🎁', '모은 보물', T.tr, '개') +
+                (SIMPLE ? '' : tile('🔤', '익힌 영어 낱말', T.words, '개') + tile('🏅', '다시 풀어 내 것으로 만든 문제', T.grad, '개'));
+    var pr = praise(T);
+
+    var h =
+      '<button class="back" data-go="start">← 처음 화면</button>' +
+      '<section class="panel nyp">' +
+      '<div class="nyhero">' + SUN +
+        '<div class="nyhtxt"><span class="nyyear">' + Y + '</span>' +
+        '<b>' + (n ? n + '야, ' : '') + '새해 복 많이 받아요!</b>' +
+        '<span class="nysub">🧧 올해도 ' + (n || '우리') + '의 하루하루를 응원해요</span></div></div>' +
+      '<h2 class="nyh2">🌅 ' + PY + '년, ' + (n || '우리') + '가 해낸 일</h2>';
+
+    if (T.les) {
+      h += '<div class="nytiles">' + tiles + '</div>';
+      var extra = [];
+      if (T.topM) extra.push('가장 열심히 한 달은 <b>' + T.topM + '월</b> 이에요. 한 달에 ' + T.topMv + '차시!');
+      if (T.bestDay) extra.push('하루에 가장 많이 한 날은 <b>' + (+T.bestDay.k.slice(5, 7)) + '월 ' + (+T.bestDay.k.slice(8, 10)) + '일</b>, 무려 ' + T.bestDay.v + '개였어요.');
+      if (extra.length) h += '<p class="nyx">' + extra.join('<br>') + '</p>';
+      if (pr.length) h += '<div class="nypr"><h3 class="nyh">💛 ' + (n || '우리') + '에게</h3>' + pr.map(function(x){ return '<p>' + x + '</p>'; }).join('') + '</div>';
+      h += '<p class="nybig">' + (n ? n + '는 ' : '') + '정말 멋져요. 이건 아무나 할 수 있는 일이 아니에요! 👏</p>';
+    } else {
+      h += '<p class="nyx">아직 지난해 기록이 많지 않아요. 올해 차곡차곡 쌓아 봐요. 오늘이 가장 좋은 시작이에요!</p>';
+    }
+
+    h += '<div class="nycheer">' + CHEER.map(function(x){ return '<p>' + x + '</p>'; }).join('') +
+         '<p class="nycl">🌱 ' + (n || '우리') + '는 충분히 잘하고 있어요.</p></div>';
+
+    h += '<h3 class="nyh">✨ 올해 하고 싶은 일</h3>';
+    if (SIMPLE) {
+      h += '<p class="nynote">마음에 드는 것을 <b>세 개</b>까지 골라요.</p><div class="nywish">' +
+        WISH.map(function(w, i){
+          var on = (S.pick || []).indexOf(i) >= 0;
+          return '<button type="button" class="nyw' + (on ? ' on' : '') + '" data-w="' + i + '"><span>' + w[0] + '</span>' + w[1] + '</button>';
+        }).join('') + '</div>';
+    } else {
+      h += '<p class="nynote">세 가지만 적어 봐요. 언제든 고칠 수 있어요.</p>' +
+        [0, 1, 2].map(function(i){
+          return '<div class="nyrow"><span class="nyn">' + (i + 1) + '</span><input id="nyw' + i + '" type="text" maxlength="40" autocomplete="off" value="' + esc(S.w[i] || '') + '" placeholder="' + ['예) 수학 문장제 혼자 풀기', '예) 책 50권 읽기', '예) 줄넘기 100번'][i] + '"></div>';
+        }).join('') +
+        '<button type="button" class="nygo" id="nysave">다짐 저장하기</button>';
+    }
+    if (done) h += '<p class="nyok">🧧 잘 적어 두었어요! 1월 내내 여기서 다시 볼 수 있어요. ' + (n || '우리') + '라면 할 수 있어요.</p>';
+    $app.innerHTML = h + '</section>';
+
+    if (SIMPLE) {
+      [].slice.call($app.querySelectorAll('.nyw')).forEach(function(b){
+        b.onclick = function(){
+          var i = +b.dataset.w, S2 = NS(), p = S2.pick = S2.pick || [], at = p.indexOf(i);
+          if (at >= 0) p.splice(at, 1); else { if (p.length >= 3) { say('nope'); return; } p.push(i); }
+          try { saveLocal(); } catch(e){}
+          say('ok'); view();
+        };
+      });
+    } else {
+      var sv = document.getElementById('nysave');
+      if (sv) sv.onclick = function(){
+        var S2 = NS();
+        S2.w = [0, 1, 2].map(function(i){ var el = document.getElementById('nyw' + i); return el ? (el.value || '').trim() : ''; });
+        try { saveLocal(); } catch(e){}
+        say('done'); view();
+      };
+    }
+    try { $app.scrollTop = 0; window.scrollTo(0, 0); } catch(e){}
+  }
+
+  function banner(){
+    try {
+      if (!onNow()) return;
+      var pr = document.querySelector('#app .tdprog');
+      if (!pr || document.querySelector('#app .nybar')) return;
+      var S = NS(), n = nm();
+      var done = SIMPLE ? (S.pick || []).length >= 1 : (S.w || []).some(function(x){ return (x || '').trim(); });
+      pr.insertAdjacentHTML('beforebegin',
+        '<button type="button" class="nybar' + (done ? ' donebar' : '') + '">' +
+        '<span class="nyb1">' + (done ? '🧧' : '🎊') + '</span><span class="nyb2"><b>' + Y + '년 새해 맞이</b>' +
+        '<span>' + (done ? '올해 하고 싶은 일 다시 보기' : (n ? n + '가 ' : '') + '지난해에 해낸 일을 보러 가요') + '</span></span>' +
+        '<span class="nyb3">›</span></button>');
+      var b = document.querySelector('#app .nybar');
+      if (b) b.onclick = function(){ say('start'); try { VIEW = 'ny'; } catch(e){} view(); };
+    } catch(e){}
+  }
+
+  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments); try { if (!SUBJ[subj]) setTimeout(banner, 0); } catch(e){} return r; }; }
+  { var _ri = routeInner; routeInner = function(v){ if (v === 'ny'){ VIEW = 'ny'; return view(); } return _ri.apply(this, arguments); }; }
+  setTimeout(banner, 400); setTimeout(banner, 1500);
+
+  window.__ny = { stats: stats, view: view, on: onNow, praise: praise };
+})();
+</script>
+<style>
+#app .nybar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;border:0;border-radius:16px;text-align:left;cursor:pointer;color:#3A2A00;background:linear-gradient(135deg,#FFE9A8,#FFD166 55%,#FFB454);box-shadow:0 2px 8px rgba(190,140,20,.3)}
+#app .nybar .nyb1{font-size:1.5rem;line-height:1}
+#app .nybar .nyb2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#app .nybar .nyb2 b{font-size:1rem}
+#app .nybar .nyb2 span{font-size:.84rem;opacity:.85;line-height:1.35}
+#app .nybar .nyb3{font-size:1.2rem;opacity:.6}
+#app .nybar.donebar{background:linear-gradient(135deg,#FFE3E3,#F7C6C6 60%,#EFAFAF);color:#6B1F2A}
+.nyp .nyhero{position:relative;height:190px;border-radius:16px;overflow:hidden;margin:0 0 14px;display:flex;align-items:flex-end;justify-content:center;border:2px solid #8E2B2B}
+.nyp .nysun{position:absolute;left:0;top:0;width:100%;height:100%}
+.nyp .nyhalo{animation:nyhl 3.4s ease-in-out infinite}
+@keyframes nyhl{0%,100%{opacity:.6}50%{opacity:1}}
+.nyp .nyhtxt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 10px 10px;padding:8px 14px;border-radius:12px;background:rgba(142,43,43,.88);border:1px solid rgba(255,214,102,.65);text-align:center}
+.nyp .nyyear{padding:1px 12px;border-radius:99px;background:rgba(255,214,102,.22);color:#FFE7A8;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;font-size:.82rem}
+.nyp .nyhtxt b{color:#FFF6E0;font-size:1.12rem;line-height:1.3}
+.nyp .nysub{color:#FFE0B8;font-size:.82rem;line-height:1.35}
+.nyp .nyh2{margin:0 0 10px;font-size:1.05rem}
+.nyp .nytiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+.nyp .nyt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:11px 7px;border-radius:14px;background:#FFF8E8;border:1px solid #F2E0B8;min-width:0}
+.nyp .nyi{font-size:1.25rem;line-height:1}
+.nyp .nyv{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;color:#8A4A10}
+.nyp .nyu{font-size:.78rem;color:#8A6A40;margin-top:-3px}
+.nyp .nyl{font-size:.78rem;color:#6B5633;text-align:center;line-height:1.3;margin-top:3px;word-break:keep-all}
+.nyp .nyx{margin:0 0 10px;line-height:1.7;color:#2C4A6B;font-size:.92rem}
+.nyp .nypr{margin:0 0 10px}
+.nyp .nypr p{margin:0 0 7px;padding:10px 12px;border-radius:12px;background:#F2F7FC;line-height:1.6;font-size:.94rem}
+.nyp .nybig{margin:0 0 4px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#FFF1C9,#FFE09E);color:#7A4A05;font-weight:800;text-align:center;line-height:1.6}
+.nyp .nycheer{margin:14px 0 4px;padding:13px 14px;border-radius:14px;background:#EEF6FF;border:1px dashed #A8C7E6}
+.nyp .nycheer p{margin:0 0 5px;line-height:1.65;color:#2C4A6B}
+.nyp .nycl{margin:8px 0 0!important;font-weight:800;color:#1A6B45!important}
+.nyp .nyh{margin:16px 0 6px;font-size:1.05rem}
+.nyp .nynote{margin:0 0 10px;color:#5B6B86;font-size:.9rem}
+.nyp .nyrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.nyp .nyn{flex:0 0 26px;height:26px;border-radius:99px;background:#FFD166;color:#3A2A00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.nyp .nyrow input{flex:1;min-width:0;padding:10px;font-size:1rem;border:2px solid #CBD7E6;border-radius:12px}
+.nyp .nygo{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:14px;background:#E4485F;color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer}
+.nyp .nywish{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nyp .nyw{display:flex;align-items:center;gap:7px;padding:11px 9px;border:2px solid #CBD7E6;border-radius:14px;background:#fff;font-size:.9rem;font-weight:700;color:#2C4A6B;cursor:pointer;text-align:left;line-height:1.3;word-break:keep-all}
+.nyp .nyw span{font-size:1.2rem;line-height:1}
+.nyp .nyw.on{border-color:#E4485F;background:#FFEFF1;color:#8A2230}
+.nyp .nyok{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:#FFF1C9;color:#7A4A05;font-weight:700;line-height:1.6}
+</style>
+<!-- ===== NEWYEAR 끝 ===== -->
 </body>
 
 
