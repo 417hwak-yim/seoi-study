@@ -15243,14 +15243,14 @@ stQuiz=function(u,l){
       '<section class="panel nyp">' +
       '<div class="nyhero">' + SUN +
         '<div class="nyhtxt"><span class="nyyear">' + Y + '</span>' +
-        '<b>' + (n ? n + '야, ' : '') + '새해 복 많이 받아요!</b>' +
+        '<b>' + (n ? n + '야, 새해 복 많이 받아!' : '새해 복 많이 받으세요!') + '</b>' +
         '<span class="nysub">🧧 올해도 ' + (n || '우리') + '의 하루하루를 응원해요</span></div></div>' +
       '<h2 class="nyh2">🌅 ' + PY + '년, ' + (n || '우리') + '가 해낸 일</h2>';
 
     if (T.les) {
       h += '<div class="nytiles">' + tiles + '</div>';
       var extra = [];
-      if (T.topM) extra.push('가장 열심히 한 달은 <b>' + T.topM + '월</b> 이에요. 한 달에 ' + T.topMv + '차시!');
+      if (T.topM) extra.push('가장 열심히 한 달은 <b>' + T.topM + '월</b>이에요. 한 달에 ' + T.topMv + '차시!');
       if (T.bestDay) extra.push('하루에 가장 많이 한 날은 <b>' + (+T.bestDay.k.slice(5, 7)) + '월 ' + (+T.bestDay.k.slice(8, 10)) + '일</b>, 무려 ' + T.bestDay.v + '개였어요.');
       if (extra.length) h += '<p class="nyx">' + extra.join('<br>') + '</p>';
       if (pr.length) h += '<div class="nypr"><h3 class="nyh">💛 ' + (n || '우리') + '에게</h3>' + pr.map(function(x){ return '<p>' + x + '</p>'; }).join('') + '</div>';
