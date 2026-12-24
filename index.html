@@ -15116,7 +15116,7 @@ stQuiz=function(u,l){
   function onNow(){
     var on = false;
     try { var d = new Date(); on = (d.getFullYear() === Y && d.getMonth() === 0); } catch(e){}
-    try { if (/ny=1/.test(location.search)) on = true; if (/ny=0/.test(location.search)) on = false; } catch(e){}
+    try { if (/ny=[12]/.test(location.search)) on = true; if (/ny=0/.test(location.search)) on = false; } catch(e){}
     return on;
   }
 
@@ -15132,7 +15132,11 @@ stQuiz=function(u,l){
     var run = 0, best = 0, prev = null;
     ks.forEach(function(k){
       var t = Date.parse(k);
-      if (prev !== null && Math.round((t - prev) / 864e5) === 1) run++; else run = 1;
+      if (prev !== null){
+        var gap = Math.round((t - prev) / 864e5);
+        var ok = (gap === 1) || (gap === 2 && new Date(prev + 864e5).getDay() === 0);
+        run = ok ? run + 1 : 1;
+      } else run = 1;
       prev = t; if (run > best) best = run;
     });
     var topM = null;
@@ -15141,19 +15145,82 @@ stQuiz=function(u,l){
     try { tr = Object.keys((STATE.tr && STATE.tr.days) || {}).filter(function(k){ return k.indexOf(pre) === 0; }).length; } catch(e){}
     var words = 0, grad = 0;
     try { var R = window.__rv.RV(); words = Object.keys(R.w || {}).length; grad = R.grad || 0; } catch(e){}
-    return { days: ks.length, les: les, streak: best, tr: tr, topM: topM, topMv: topM ? byM[topM] : 0, bestDay: bestDay, words: words, grad: grad };
+    /* 개근: 공부방을 처음 연 날부터 어제까지, 일요일(보따리 복습)은 빼고 빠진 날이 있는지 */
+    var since = ks.length ? ks[0] : null, should = 0, miss = 0;
+    try {
+      if (since){
+        var a = new Date(+since.slice(0,4), +since.slice(5,7) - 1, +since.slice(8,10));
+        var endY = new Date(PY, 11, 31), now = new Date(); now.setHours(0,0,0,0);
+        var yday = new Date(now.getTime() - 864e5);
+        var b = (yday < endY) ? yday : endY;
+        for (var dd = new Date(a); dd <= b; dd.setDate(dd.getDate() + 1)){
+          if (dd.getDay() === 0) continue;
+          should++;
+          if (!D[dkey(dd)]) miss++;
+        }
+      }
+    } catch(e){ since = null; }
+    return { days: ks.length, les: les, streak: best, tr: tr, topM: topM, topMv: topM ? byM[topM] : 0, bestDay: bestDay, words: words, grad: grad, since: since, should: should, miss: miss };
+
   }
 
   /* 숫자에 맞춰 골라 주는 칭찬 */
+  /* 개근 훈장 — 빠진 날이 없으면 맨 위에 크게 */
+  function medal(T){
+    if (!T.since || T.should < 20) return '';
+    var n = nm();
+    var ym = (+T.since.slice(5,7)) + '월 ' + (+T.since.slice(8,10)) + '일';
+    var allTr = (T.tr > 0 && T.tr >= T.days * 0.95);
+    if (T.miss === 0){
+      return '<div class="nymedal"><span class="nymi">🏆</span>' +
+        '<b>개근이에요!</b>' +
+        '<p>' + ym + ' 공부방을 연 날부터 <b>하루도 빠지지 않았어요.</b> ' + T.should + '일을 내리 해냈어요!</p>' +
+        (allTr ? '<p class="nym2">🎁 보물도 <b>하나도 놓치지 않고 다 모았어요.</b> 그날 할 일을 끝까지 다 했다는 뜻이에요.</p>' : '') +
+        '<p class="nym3">' + (n ? n + '가 ' : '') + '얼마나 꾸준했는지 이 한 줄이 다 말해 줘요. 정말 자랑스러워요!</p></div>';
+    }
+    if (T.miss <= 3){
+      return '<div class="nymedal"><span class="nymi">🥇</span>' +
+        '<b>거의 개근이에요!</b>' +
+        '<p>' + ym + ' 공부방을 연 뒤로 ' + T.should + '일 가운데 쉰 날이 <b>' + T.miss + '일</b>뿐이에요. 대단해요!</p>' +
+        (allTr ? '<p class="nym2">🎁 보물도 하나도 놓치지 않았어요.</p>' : '') + '</div>';
+    }
+    return '';
+  }
+
+  /* 졸업(서이) · 종업(채이) 축하 — 새해 화면 맨 위에 */
+  function gradu(){
+    var n = nm();
+    var Y2 = (new Date().getFullYear() >= 2027) ? '올해' : '내년';
+    if (SIMPLE){
+      return '<div class="nygrad"><span class="nygi">🎓</span>' +
+        '<b>' + (n ? n + '야, ' : '') + '유치원 졸업 축하해!</b>' +
+        '<p>2026년 12월 24일, ' + (n || '우리') + '는 유치원을 졸업했어요. 그동안 정말 수고 많았어요.</p>' +
+        '<p class="nyg2">🎒 그리고 ' + Y2 + ' 3월이면 <b>초등학생</b>이 돼요!</p></div>';
+    }
+    var d = new Date(), after = !(d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() < 5);
+    if (after){
+      return '<div class="nygrad"><span class="nygi">🎓</span>' +
+        '<b>' + (n ? n + '야, ' : '') + '3학년 종업 축하해!</b>' +
+        '<p>1월 5일 종업식으로 3학년 공부를 모두 마쳤어요. 한 해를 끝까지 해낸 거예요.</p>' +
+        '<p class="nyg2">📚 ' + Y2 + ' 3월이면 <b>4학년</b>이 돼요!</p></div>';
+    }
+    return '<div class="nygrad"><span class="nygi">🎓</span>' +
+      '<b>1월 5일은 3학년 종업식이에요</b>' +
+      '<p>그날 3학년 공부가 모두 끝나요. 여기까지 온 것만으로도 참 잘했어요.</p>' +
+      '<p class="nyg2">📚 그리고 ' + Y2 + ' 3월이면 <b>4학년</b>이 돼요!</p></div>';
+  }
+
   function praise(T){
-    var n = nm(), out = [];
-    if (T.streak >= 20) out.push('하루도 거르지 않고 <b>' + T.streak + '일</b>을 이어 간 적이 있어요. 어른도 쉽지 않은 일이에요. 정말 대단해요!');
+    var n = nm(), out = [], gun = (T.miss === 0 && T.since && T.should >= 20);
+    if (gun){ /* 훈장에서 이미 말했어요 */ }
+    else if (T.streak >= 20) out.push('하루도 거르지 않고 <b>' + T.streak + '일</b>을 이어 간 적이 있어요. 어른도 쉽지 않은 일이에요. 정말 대단해요!');
     else if (T.streak >= 10) out.push('<b>' + T.streak + '일</b>을 내리 이어 갔어요. 꾸준함이 가장 큰 힘이에요. 멋져요!');
     else if (T.streak >= 3) out.push('<b>' + T.streak + '일</b>을 이어서 했어요. 하루하루가 쌓이고 있어요.');
-    if (T.les >= 500) out.push('끝낸 학습이 <b>' + T.les + '차시</b>예요. 책으로 치면 몇 권 분량이에요. 어마어마해요!');
+    if (T.les >= 500) out.push('끝낸 학습이 <b>' + T.les + '차시</b>예요. 한 차시씩 쌓아 올린 거예요. 어마어마해요!');
     else if (T.les >= 100) out.push('끝낸 학습이 <b>' + T.les + '차시</b>나 돼요. 하나하나 다 ' + n + '가 직접 한 거예요.');
     else if (T.les > 0) out.push('<b>' + T.les + '차시</b>를 끝냈어요. 첫걸음을 잘 뗐어요!');
-    if (T.tr >= 40) out.push('보물도 <b>' + T.tr + '개</b>나 모았어요. 그날그날 할 일을 끝까지 해냈다는 뜻이에요.');
+    if (gun){ /* 훈장에서 이미 말했어요 */ }
+    else if (T.tr >= 40) out.push('보물도 <b>' + T.tr + '개</b>나 모았어요. 그날그날 할 일을 끝까지 해냈다는 뜻이에요.');
     else if (T.tr > 0) out.push('보물을 <b>' + T.tr + '개</b> 모았어요. 하나하나가 끝까지 해낸 날이에요.');
     if (!SIMPLE && T.grad >= 10) out.push('틀렸던 문제를 <b>' + T.grad + '개</b>나 다시 풀어서 내 것으로 만들었어요. 틀린 걸 그냥 두지 않는 게 진짜 실력이에요.');
     if (!SIMPLE && T.words >= 50) out.push('영어 낱말도 <b>' + T.words + '개</b>를 익혔어요.');
@@ -15248,7 +15315,7 @@ stQuiz=function(u,l){
       '<h2 class="nyh2">🌅 ' + PY + '년, ' + (n || '우리') + '가 해낸 일</h2>';
 
     if (T.les) {
-      h += '<div class="nytiles">' + tiles + '</div>';
+      h += gradu() + medal(T) + '<div class="nytiles">' + tiles + '</div>';
       var extra = [];
       if (T.topM) extra.push('가장 열심히 한 달은 <b>' + T.topM + '월</b>이에요. 한 달에 ' + T.topMv + '차시!');
       if (T.bestDay) extra.push('하루에 가장 많이 한 날은 <b>' + (+T.bestDay.k.slice(5, 7)) + '월 ' + (+T.bestDay.k.slice(8, 10)) + '일</b>, 무려 ' + T.bestDay.v + '개였어요.');
@@ -15256,6 +15323,7 @@ stQuiz=function(u,l){
       if (pr.length) h += '<div class="nypr"><h3 class="nyh">💛 ' + (n || '우리') + '에게</h3>' + pr.map(function(x){ return '<p>' + x + '</p>'; }).join('') + '</div>';
       h += '<p class="nybig">' + (n ? n + '는 ' : '') + '정말 멋져요. 이건 아무나 할 수 있는 일이 아니에요! 👏</p>';
     } else {
+      h += gradu();
       h += '<p class="nyx">아직 지난해 기록이 많지 않아요. 올해 차곡차곡 쌓아 봐요. 오늘이 가장 좋은 시작이에요!</p>';
     }
 
@@ -15285,7 +15353,7 @@ stQuiz=function(u,l){
           var i = +b.dataset.w, S2 = NS(), p = S2.pick = S2.pick || [], at = p.indexOf(i);
           if (at >= 0) p.splice(at, 1); else { if (p.length >= 3) { say('nope'); return; } p.push(i); }
           try { saveLocal(); } catch(e){}
-          say('ok'); view();
+          say('ok'); view(); if ((NS().pick || []).length === 3) boom();
         };
       });
     } else {
@@ -15294,7 +15362,7 @@ stQuiz=function(u,l){
         var S2 = NS();
         S2.w = [0, 1, 2].map(function(i){ var el = document.getElementById('nyw' + i); return el ? (el.value || '').trim() : ''; });
         try { saveLocal(); } catch(e){}
-        say('done'); view();
+        say('done'); view(); boom();
       };
     }
     try { $app.scrollTop = 0; window.scrollTo(0, 0); } catch(e){}
@@ -15317,11 +15385,44 @@ stQuiz=function(u,l){
     } catch(e){}
   }
 
-  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments); try { if (!SUBJ[subj]) setTimeout(banner, 0); } catch(e){} return r; }; }
+  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments); try { if (!SUBJ[subj]) { setTimeout(banner, 0); setTimeout(autoOpen, 1200); } } catch(e){} return r; }; }
   { var _ri = routeInner; routeInner = function(v){ if (v === 'ny'){ VIEW = 'ny'; return view(); } return _ri.apply(this, arguments); }; }
   setTimeout(banner, 400); setTimeout(banner, 1500);
 
-  window.__ny = { stats: stats, view: view, on: onNow, praise: praise };
+  /* 색종이 비: 바깥 파일 없이 CSS 움직임만, 3.6초 뒤 저절로 사라져요 */
+  var CONF = ['#E4485F', '#FFD166', '#2FA36B', '#5AA9F7', '#B06AB3', '#FF8C42', '#FFF1C9'];
+  function boom(){
+    try {
+      if (document.querySelector('.nyboom')) return;
+      var d = document.createElement('div'); d.className = 'nyboom';
+      var h = '';
+      for (var i = 0; i < 44; i++){
+        var x = Math.round(Math.random() * 100), c = CONF[i % CONF.length],
+            dl = (Math.random() * 1.2).toFixed(2), du = (1.9 + Math.random() * 1.3).toFixed(2),
+            w = 5 + Math.round(Math.random() * 5), hh = w + 3 + Math.round(Math.random() * 5),
+            sw = (Math.random() < .5 ? '' : ' s2');
+        h += '<span class="' + sw + '" style="left:' + x + '%;background:' + c + ';width:' + w + 'px;height:' + hh +
+             'px;animation-delay:' + dl + 's;animation-duration:' + du + 's"></span>';
+      }
+      d.innerHTML = h; document.body.appendChild(d);
+      setTimeout(function(){ try { d.parentNode && d.parentNode.removeChild(d); } catch(e){} }, 3600);
+    } catch(e){}
+  }
+
+  /* 1월 1일 딱 하루, 앱을 처음 여는 그때 저절로 열려요 (하루 한 번) */
+  function autoOpen(){
+    try {
+      if (!onNow()) return;
+      var d = new Date(), first = (d.getMonth() === 0 && d.getDate() === 1);
+      try { if (/ny=2/.test(location.search)) first = true; } catch(e){}
+      if (!first) return;
+      var S = NS(); if (S.auto) return;
+      S.auto = 1; try { saveLocal(); } catch(e){}
+      VIEW = 'ny'; view(); say('yay'); boom();
+    } catch(e){}
+  }
+
+  window.__ny = { stats: stats, view: view, on: onNow, praise: praise, boom: boom, auto: autoOpen };
 })();
 </script>
 <style>
@@ -15347,6 +15448,19 @@ stQuiz=function(u,l){
 .nyp .nyv{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;color:#8A4A10}
 .nyp .nyu{font-size:.78rem;color:#8A6A40;margin-top:-3px}
 .nyp .nyl{font-size:.78rem;color:#6B5633;text-align:center;line-height:1.3;margin-top:3px;word-break:keep-all}
+.nyp .nygrad{margin:0 0 12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#EAF2FF,#D6E6FF 60%,#C2DAFF);border:2px solid #7FA8DC;text-align:center}
+.nyp .nygi{display:block;font-size:2.1rem;line-height:1.1}
+.nyp .nygrad > b{display:block;margin:2px 0 6px;font-size:1.2rem;color:#1F4E8C}
+.nyp .nygrad p{margin:0 0 6px;color:#2C4A6B;line-height:1.65;word-break:keep-all}
+.nyp .nygrad p:last-child{margin-bottom:0}
+.nyp .nyg2{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.6);font-weight:700}
+.nyp .nymedal{margin:0 0 12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#FFF3C9,#FFE09E 60%,#FFD166);border:2px solid #E0A93A;text-align:center}
+.nyp .nymi{display:block;font-size:2.1rem;line-height:1.1}
+.nyp .nymedal > b{display:block;margin:2px 0 6px;font-size:1.2rem;color:#7A4A05}
+.nyp .nymedal p{margin:0 0 6px;color:#6B4A10;line-height:1.65;word-break:keep-all}
+.nyp .nymedal p:last-child{margin-bottom:0}
+.nyp .nym2{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.55)}
+.nyp .nym3{font-weight:800;color:#8A4A10!important}
 .nyp .nyx{margin:0 0 10px;line-height:1.7;color:#2C4A6B;font-size:.92rem}
 .nyp .nypr{margin:0 0 10px}
 .nyp .nypr p{margin:0 0 7px;padding:10px 12px;border-radius:12px;background:#F2F7FC;line-height:1.6;font-size:.94rem}
@@ -15364,9 +15478,107 @@ stQuiz=function(u,l){
 .nyp .nyw{display:flex;align-items:center;gap:7px;padding:11px 9px;border:2px solid #CBD7E6;border-radius:14px;background:#fff;font-size:.9rem;font-weight:700;color:#2C4A6B;cursor:pointer;text-align:left;line-height:1.3;word-break:keep-all}
 .nyp .nyw span{font-size:1.2rem;line-height:1}
 .nyp .nyw.on{border-color:#E4485F;background:#FFEFF1;color:#8A2230}
+.nyboom{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.nyboom span{position:absolute;top:-28px;border-radius:2px;opacity:0;will-change:transform,opacity;animation-name:nyfall;animation-timing-function:linear;animation-fill-mode:forwards}
+.nyboom span.s2{border-radius:50%;animation-name:nyfall2}
+@keyframes nyfall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}8%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translate3d(14px,108vh,0) rotate(680deg)}}
+@keyframes nyfall2{0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}8%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translate3d(-18px,108vh,0) rotate(-540deg)}}
+@media (prefers-reduced-motion:reduce){.nyboom{display:none}}
 .nyp .nyok{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:#FFF1C9;color:#7A4A05;font-weight:700;line-height:1.6}
 </style>
 <!-- ===== NEWYEAR 끝 ===== -->
+<!-- ===== GRADU 2026-12-24 시작: 졸업 · 종업 축하 ===== -->
+<script>
+/* ===== 졸업 · 종업 축하 (2026-12-24) =====
+   서이: 2026-12-24 유치원 졸업 · 채이: 2027-01-05 3학년 종업식.
+   그날부터 2주 동안 처음 화면 맨 위에 축하 띠가 떠요.
+   처음 여는 날에는 색종이 비도 한 번 내려요. 미리 보기 ?gr=1 · 끄기 ?gr=0 */
+(function(){
+  if (window.__gr) return;
+  var WHO = 'seoi';    /*KIDWHO*/
+  var D = WHO === 'seoi'
+    ? { day: '2026-12-24', end: '2027-01-07', ic: '🎓', ttl: '유치원 졸업 축하해!',
+        sub: '유치원을 다 마쳤어요', when: '2026년 12월 24일',
+        p1: '그동안 유치원에 하루하루 다니느라 정말 수고 많았어요. 친구들과 뛰어놀고, 노래하고, 글자도 배우고, 참 많이 자랐어요.',
+        p2: '🎒 {Y} 3월이면 <b>초등학생</b>이 돼요!' }
+    : { day: '2027-01-05', end: '2027-01-19', ic: '🎓', ttl: '3학년 종업 축하해!',
+        sub: '3학년 공부를 다 마쳤어요', when: '2027년 1월 5일',
+        p1: '종업식으로 3학년 한 해가 끝났어요. 어려운 것도 많았을 텐데 끝까지 해냈어요. 참 잘했어요.',
+        p2: '📚 {Y} 3월이면 <b>4학년</b>이 돼요!' };
+
+  function YR(){ try { return new Date().getFullYear() >= 2027 ? '올해' : '내년'; } catch(e){ return '내년' } }
+  function tdy(){ try { return dkey(new Date()); } catch(e){ return '' } }
+  function GS(){ var S = STATE.gr = STATE.gr || {}; return S; }
+  function say(k){ try { if (typeof sfx === 'function') sfx(k); } catch(e){} }
+  function bm(){ try { window.__ny && window.__ny.boom && window.__ny.boom(); } catch(e){} }
+
+  function onNow(){
+    var t = tdy(), on = !!(t && t >= D.day && t <= D.end);
+    try { if (/gr=1/.test(location.search)) on = true; if (/gr=0/.test(location.search)) on = false; } catch(e){}
+    return on;
+  }
+
+  function view(){
+    var n = '';
+    try { n = (KID && KID.name) || ''; } catch(e){}
+    $app.innerHTML =
+      '<button class="back" data-go="start">← 처음 화면</button>' +
+      '<section class="panel grp">' +
+      '<div class="grhero"><span class="grc">' + D.ic + '</span>' +
+      '<b>' + (n ? n + '야, ' : '') + D.ttl + '</b>' +
+      '<span class="grwhen">' + D.when + '</span></div>' +
+      '<p class="grp1">' + D.p1 + '</p>' +
+      '<p class="grp2">' + D.p2.replace('{Y}', YR()) + '</p>' +
+      '<p class="grp3">' + (n ? n + '가 ' : '') + '한 걸음 더 자랐어요. 정말 자랑스러워요! 👏</p>' +
+      '<button type="button" class="grgo" id="grmore">🎉 축하 한 번 더!</button>' +
+      '</section>';
+    var b = document.getElementById('grmore');
+    if (b) b.onclick = function(){ say('yay'); bm(); };
+    try { $app.scrollTop = 0; window.scrollTo(0, 0); } catch(e){}
+    bm();
+  }
+
+  function banner(){
+    try {
+      if (!onNow()) return;
+      var pr = document.querySelector('#app .tdprog');
+      if (!pr || document.querySelector('#app .grbar')) return;
+      pr.insertAdjacentHTML('beforebegin',
+        '<button type="button" class="grbar"><span class="grb1">' + D.ic + '</span>' +
+        '<span class="grb2"><b>' + D.ttl + '</b><span>' + D.sub + '</span></span>' +
+        '<span class="grb3">›</span></button>');
+      var b = document.querySelector('#app .grbar');
+      if (b) b.onclick = function(){ say('start'); try { VIEW = 'gradu'; } catch(e){} view(); };
+      /* 축하하는 날 처음 열 때 색종이 한 번 */
+      var S = GS(), t = tdy();
+      if (!S[t]){ S[t] = 1; try { saveLocal(); } catch(e){} setTimeout(function(){ say('yay'); bm(); }, 900); }
+    } catch(e){}
+  }
+
+  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments); try { if (!SUBJ[subj]) setTimeout(banner, 0); } catch(e){} return r; }; }
+  { var _ri = routeInner; routeInner = function(v){ if (v === 'gradu'){ VIEW = 'gradu'; return view(); } return _ri.apply(this, arguments); }; }
+  setTimeout(banner, 500); setTimeout(banner, 1600);
+
+  window.__gr = { on: onNow, view: view, D: D };
+})();
+</script>
+<style>
+#app .grbar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:12px 0;padding:12px 14px;border:0;border-radius:16px;text-align:left;cursor:pointer;color:#12406F;background:linear-gradient(135deg,#E3F0FF,#C2DAFF 55%,#A9C9F5);box-shadow:0 2px 8px rgba(60,110,170,.28)}
+#app .grbar .grb1{font-size:1.5rem;line-height:1}
+#app .grbar .grb2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#app .grbar .grb2 b{font-size:1rem}
+#app .grbar .grb2 span{font-size:.84rem;opacity:.85;line-height:1.35}
+#app .grbar .grb3{font-size:1.2rem;opacity:.6}
+.grp .grhero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;margin:0 0 14px;border-radius:16px;background:linear-gradient(135deg,#1F4E8C,#2E6FB8 60%,#4D8FD6);text-align:center}
+.grp .grc{font-size:3rem;line-height:1.1}
+.grp .grhero b{color:#fff;font-size:1.25rem;line-height:1.3;word-break:keep-all}
+.grp .grwhen{color:#D8E8FB;font-size:.85rem;font-variant-numeric:tabular-nums}
+.grp .grp1{margin:0 0 10px;padding:12px;border-radius:12px;background:#F2F7FC;line-height:1.7;color:#2C4A6B;word-break:keep-all}
+.grp .grp2{margin:0 0 10px;padding:12px;border-radius:12px;background:#EAF2FF;border:1px dashed #7FA8DC;line-height:1.7;color:#1F4E8C;text-align:center;font-size:1.02rem}
+.grp .grp3{margin:0;padding:12px;border-radius:14px;background:linear-gradient(135deg,#FFF1C9,#FFE09E);color:#7A4A05;font-weight:800;text-align:center;line-height:1.6}
+.grp .grgo{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:#2E6FB8;color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer}
+</style>
+<!-- ===== GRADU 끝 ===== -->
 </body>
 
 
