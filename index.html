@@ -14047,7 +14047,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-25 (31)';
+const APPBUILD = '2026-12-25 (32)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -15935,6 +15935,163 @@ stQuiz=function(u,l){
 #app .wbp .wbtip{margin:14px 0 0;font-size:.88rem;line-height:1.65;opacity:.78;word-break:keep-all}
 </style>
 <!-- ===== WINTERBREAK 끝 ===== -->
+<!-- ===== MISSBASE 2026-12-25 시작: 기준을 옮기며 건너뛴 칸은 밀린 것으로 세지 않아요 ===== -->
+<script>
+/* ===== 밀린 차시 바로잡기 (2026-12-25) =====
+   PCFIX로 진도 기준을 다시 맞추면, 기준칸보다 앞의 차시는 건너뛴 것이 돼요.
+   채이가 한 적이 없으니 「밀린 차시」로 잡히는데, 앞으로도 할 일이 아니에요.
+   12월 중순에 사회·과학에 4학년 심화를 넣으면서 기준을 옮겼고,
+   그 바람에 s41-4-s · o41-4-s 가 계속 「밀린 차시」로 떠 있었어요.
+   이제 기준칸보다 앞은 밀린 것으로 세지 않아요. 기준 뒤로 진짜 안 한 것만 세요.
+   끄기 ?mb=0 */
+(function(){
+  if (window.__mb) return;
+  try {
+    if (typeof PCPICK !== 'function' || typeof PCFIX === 'undefined' || !PCFIX || !PCFIX.p) return;
+    if (/mb=0/.test(location.search)) return;
+  } catch(e){ return; }
+
+  function baseOf(k, g, SL, NO4){
+    try {
+      var v = PCFIX.p[k]; if (!v) return -1;
+      if (+v[0] !== +g) return -1;
+      var flat = PCFLAT(+v[0], SL, NO4);
+      var id = v[1], l = String(v[2]);
+      return flat.findIndex(function(c){ return c.u.id === id && String(c.l) === l; });
+    } catch(e){ return -1; }
+  }
+
+  { var _pp = PCPICK;
+    PCPICK = function(k, g0, SL, NO4){
+      var P = _pp.apply(this, arguments);
+      try {
+        if (P && P.miss && P.miss.length){
+          var sl = SL || PCSL(k), no4 = (NO4 === undefined) ? PCNO4(k) : NO4;
+          var base = baseOf(k, P.g, sl, no4);
+          if (base > 0){
+            var flat = PCFLAT(+P.g, sl, no4);
+            P.miss = P.miss.filter(function(c){
+              for (var x = 0; x < flat.length; x++){
+                if (flat[x].u.id === c.u.id && String(flat[x].l) === String(c.l)) return x >= base;
+              }
+              return true;
+            });
+          }
+        }
+      } catch(e){}
+      return P;
+    };
+  }
+  window.__mb = { baseOf: baseOf };
+})();
+</script>
+<!-- ===== MISSBASE 끝 ===== -->
+<!-- ===== ALERTBOX 2026-12-25 시작: 처음 화면 띠를 하나로 모아요 ===== -->
+<script>
+/* ===== 오늘의 알림 (2026-12-25) =====
+   새해 맞이 · 졸업 축하 · 아빠 쪽지 · 겨울방학 띠가 따로따로 쌓여
+   「오늘의 학습」 앞을 다섯 상자가 막고 있었어요.
+   이제 「오늘의 학습」과 똑같은 생김새의 상자 하나에 한 줄씩 모아요.
+   띠를 다시 만들지 않고 자리만 옮기니 누르면 하던 대로 움직여요.
+   「오늘의 이슈」와 「오늘의 왜」는 공부할 거리라 그대로 둬요.
+   끄기 ?al=0 */
+(function(){
+  if (window.__al) return;
+  try { if (/al=0/.test(location.search)) return; } catch(e){}
+  /* 차례와 띠 색 (공부방 과목 색과 같은 결로 골랐어요) */
+  var ORDER = [
+    { c: 'nybar',  u: '#E0A32E' },
+    { c: 'grbar',  u: '#3D7BF2' },
+    { c: 'ntbar',  u: '#E0457B' },
+    { c: 'wbbar2', u: '#2E8B6E' }
+  ];
+
+  function gather(){
+    try {
+      var app = document.getElementById('app'); if (!app) return;
+      var pr = app.querySelector('.tdprog'); if (!pr) return;
+      var loose = [];
+      ORDER.forEach(function(o){
+        var els = app.querySelectorAll('.' + o.c);
+        for (var i = 0; i < els.length; i++){
+          if (!els[i].closest('.albox')) loose.push({ o: o, el: els[i] });
+        }
+      });
+      var box = app.querySelector('.albox');
+      if (!loose.length){ if (box) count(box); return; }
+      if (!box){
+        pr.insertAdjacentHTML('beforebegin',
+          '<section class="albox" aria-label="\uc624\ub298\uc758 \uc54c\ub9bc"><h2>\ud83d\udd14 \uc624\ub298\uc758 \uc54c\ub9bc<span class="aln"></span></h2><div class="alin"></div></section>');
+        box = app.querySelector('.albox');
+      }
+      var inn = box.querySelector('.alin');
+      loose.forEach(function(x){
+        try { x.el.style.setProperty('--u', x.o.u); } catch(e){}
+        inn.appendChild(x.el);
+      });
+      ORDER.forEach(function(o){ var e = inn.querySelector('.' + o.c); if (e) inn.appendChild(e); });
+      count(box);
+    } catch(e){}
+  }
+  function count(box){
+    try {
+      var n = box.querySelectorAll('.alin > *').length;
+      var s = box.querySelector('.aln'); if (s) s.textContent = n > 1 ? n + '\uac1c' : '';
+      box.hidden = (n === 0);
+    } catch(e){}
+  }
+
+  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments);
+      try { if (!SUBJ[subj]) setTimeout(gather, 0); } catch(e){}
+      return r; }; }
+  try { [0, 300, 700, 1200, 1800, 2600].forEach(function(t){ setTimeout(gather, t); }); } catch(e){}
+
+  window.__al = { gather: gather };
+})();
+</script>
+<style>
+/* 「오늘의 학습」 상자와 같은 생김새 */
+#app .albox{position:relative;z-index:1;margin:12px 0;padding:12px 12px 14px;border:2px solid var(--ink);border-radius:20px;background:var(--card);box-shadow:0 6px 0 var(--ink);min-width:0}
+#app .albox > h2{margin:0 0 9px;font-family:'Jua',sans-serif;font-size:1.25rem;display:flex;align-items:center;gap:8px;color:var(--ink)}
+#app .albox > h2 .aln{font-size:.8rem;font-family:inherit;color:var(--soft);font-weight:400}
+#app .albox .alin{display:grid;gap:7px}
+/* 각 줄을 오늘의 학습 카드처럼 */
+#app .albox .alin > *{display:flex !important;align-items:center !important;gap:9px !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:8px 10px !important;text-align:left !important;border:2px solid var(--ink) !important;border-left:8px solid var(--u) !important;border-radius:14px !important;background:var(--paper) !important;color:var(--ink) !important;box-shadow:none !important;min-width:0 !important}
+/* 맨 앞 아이콘을 색 네모로 */
+#app .albox .alin > * > :first-child{flex:none !important;min-width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--u);font-size:1.15rem;line-height:1}
+/* 가운데 글 */
+#app .albox .nybar .nyb2,
+#app .albox .grbar .grb2,
+#app .albox .ntbar .ntb2,
+#app .albox .wbbar2 .wb2{display:grid;flex:1 1 auto;min-width:0;gap:1px;line-height:1.3}
+#app .albox .nybar .nyb2 b,
+#app .albox .grbar .grb2 b,
+#app .albox .ntbar .ntb2 b,
+#app .albox .wbbar2 .wb2 b{font-weight:700;font-size:.94rem;overflow-wrap:anywhere;color:var(--ink)}
+#app .albox .nybar .nyb2 span,
+#app .albox .grbar .grb2 span,
+#app .albox .ntbar .ntb2 span,
+#app .albox .wbbar2 .wb2 span{font-size:.8rem;color:var(--soft);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 화살표 */
+#app .albox .alin > * > :last-child{flex:none !important;color:var(--u) !important;font-size:1rem !important;opacity:1 !important}
+/* 좁은 화면에서는 오늘의 학습 카드와 똑같이 작게, 설명은 감춰요 */
+@media (max-width:560px){
+  #app .albox{padding:8px 8px 10px;border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+  #app .albox > h2{font-size:1rem;margin:0 0 7px}
+  #app .albox .alin{gap:5px}
+  #app .albox .alin > *{padding:5px 6px !important;gap:6px !important;border-left-width:6px !important}
+  #app .albox .alin > * > :first-child{min-width:30px;height:30px;border-radius:9px;font-size:.9rem}
+  #app .albox .nybar .nyb2 b,
+  #app .albox .grbar .grb2 b,
+  #app .albox .ntbar .ntb2 b,
+  #app .albox .wbbar2 .wb2 b{font-size:.84rem}
+  #app .albox .nybar .nyb2 span,
+  #app .albox .grbar .grb2 span,
+  #app .albox .ntbar .ntb2 span,
+  #app .albox .wbbar2 .wb2 span{font-size:.72rem}
+}
+</style>
+<!-- ===== ALERTBOX 끝 ===== -->
 </body>
 
 
