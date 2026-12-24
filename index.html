@@ -14047,7 +14047,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-25 (30)';
+const APPBUILD = '2026-12-25 (31)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -15807,6 +15807,134 @@ stQuiz=function(u,l){
 #app .ntback{display:block;width:100%;margin:18px 0 0;padding:12px;border:0;border-radius:12px;background:#EFE6D4;color:#4A3A28;font-size:.95rem;cursor:pointer}
 </style>
 <!-- ===== NOTEBOX 끝 ===== -->
+<!-- ===== WINTERBREAK 2026-12-25 시작: 겨울방학 꾸러미 ===== -->
+<script>
+/* ===== 겨울방학 꾸러미 (2026-12-25) =====
+   채이: 1월 6일(종업식 다음 날)부터 3월 1일까지 처음 화면에 방학 띠가 떠요.
+   서이: 유치원을 마친 12월 25일부터 입학 전날까지 「학교 가기까지」 띠가 떠요.
+   띠를 누르면 방학이 얼마나 남았는지, 그동안 몇 차시를 했는지 보여 줘요.
+   토요일에는 「오늘은 다지기 날」 안내가 함께 떠요.
+   미리 보기 ?wb=1 · 끄기 ?wb=0 */
+(function(){
+  if (window.__wb) return;
+  var WHO = 'seoi';    /*KIDWHO*/
+  var SEOI = (WHO === 'seoi');
+  var S0 = SEOI ? '2026-12-25' : '2027-01-06';   /* 방학 첫날 */
+  var E0 = '2027-03-01';                          /* 방학 마지막 날 */
+  var OPEN = '2027-03-02';                        /* 개학 · 입학 */
+
+  function D(s){ return new Date(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10)); }
+  function now0(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function dd(a, b){ return Math.round((b - a) / 864e5); }
+  function nm(){ try { return (KID && KID.name) || ''; } catch(e){ return ''; } }
+  function say(k){ try { if (typeof sfx === 'function') sfx(k); } catch(e){} }
+  function key(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  function onNow(){
+    var on = false;
+    try { var t = now0(); on = (t >= D(S0) && t <= D(E0)); } catch(e){}
+    try { if (/wb=1/.test(location.search)) on = true; if (/wb=0/.test(location.search)) on = false; } catch(e){}
+    return on;
+  }
+  function info(){
+    var t = now0(), a = D(S0), b = D(OPEN);
+    if (t < a) t = a;
+    var nth = dd(a, t) + 1, left = dd(t, b), all = dd(a, b);
+    if (left < 0) left = 0;
+    var pc = all > 0 ? Math.max(0, Math.min(100, Math.round(nth / all * 100))) : 0;
+    /* 방학 동안 끝낸 차시 */
+    var les = 0, days = 0;
+    try {
+      var M = STATE.days || {};
+      for (var x = new Date(a); x <= t; x.setDate(x.getDate() + 1)){
+        var v = +M[key(x)] || 0; if (v > 0){ les += v; days++; }
+      }
+    } catch(e){}
+    return { nth: nth, left: left, all: all, pc: pc, les: les, days: days, sat: (new Date()).getDay() === 6 };
+  }
+
+  function view(){
+    var I = info(), n = nm();
+    var ttl = SEOI ? '\ud83c\udf92 \ud559\uad50 \uac00\uae30\uae4c\uc9c0' : '\u26c4 \uaca8\uc6b8\ubc29\ud559';
+    var h = '<button class="back" data-go="start">\u2190 \ucc98\uc74c \ud654\uba74</button>' +
+      '<section class="panel wbp"><h2>' + ttl + '</h2>' +
+      '<div class="wbbig"><b>' + I.left + '</b><span>\uc77c \ub0a8\uc558\uc5b4\uc694</span></div>' +
+      '<div class="wbbar"><i style="width:' + I.pc + '%"></i></div>' +
+      '<p class="wbsub">' + (SEOI
+        ? '3\uc6d4 2\uc77c\uc5d0 \ucd08\ub4f1\ud559\uad50\uc5d0 \uac00\uc694. \uc624\ub298\uc740 \uc720\uce58\uc6d0\uc744 \ub9c8\uce5c \uc9c0 <b>' + I.nth + '\uc77c\uc9f8</b>\uc608\uc694.'
+        : '3\uc6d4 2\uc77c\uc5d0 \uac1c\ud559\ud574\uc694. \uc624\ub298\uc740 \ubc29\ud559 <b>' + I.nth + '\uc77c\uc9f8</b>\uc608\uc694.') + '</p>';
+    if (I.les > 0) h += '<div class="wbbox"><b>' + (SEOI ? '\uaca8\uc6b8 \ub3d9\uc548 \ud55c \uac83' : '\ubc29\ud559 \ub3d9\uc548 \ud55c \uac83') + '</b>' +
+      '<p>' + I.days + '\uc77c \ub3d9\uc548 <b>' + I.les + '\ucc28\uc2dc</b>\ub97c \ub05d\ub0c8\uc5b4\uc694.</p></div>';
+    h += '<div class="wbbox wbplan"><b>' + (SEOI ? '\uc774\ubc88 \uaca8\uc6b8\uc5d0' : '\uc774\ubc88 \ubc29\ud559\uc5d0') + '</b><ul>' +
+      (SEOI
+        ? '<li>\ud83d\udd24 \uae00\uc790\uc640 \uc22b\uc790\ub97c \ucc9c\ucc9c\ud788 \uc775\ud600\uc694</li>' +
+          '<li>\u270f\ufe0f 2\uc6d4\uc5d0\ub294 \ub0b4 \uc774\ub984\uc744 \uc368 \ubd10\uc694</li>' +
+          '<li>\ud83c\udfeb \ud559\uad50 \ub180\uc774\ub85c \ud559\uad50\uac00 \uc5b4\ub5a4 \uacf3\uc778\uc9c0 \ubbf8\ub9ac \uc54c\uc544 \ub450\uc5b4\uc694</li>'
+        : '<li>\ud83d\udcda \ud3c9\uc77c\uc5d4 <b>4\ud559\ub144 1\ud559\uae30</b>\ub97c \ubbf8\ub9ac \ub098\uac00\uc694</li>' +
+          '<li>\ud83d\udd01 \ud1a0\uc694\uc77c\uc740 <b>\ub2e4\uc9c0\uae30</b> \u2014 \ud2c0\ub838\ub358 \uac83\uacfc \uc9c0\ub09c \ub0b4\uc6a9\uc744 \ub2e4\uc2dc \ubd10\uc694</li>' +
+          '<li>\ud83c\udf92 \uc77c\uc694\uc77c\uc740 \ubcf4\ub530\ub9ac \ubcf5\uc2b5\ub9cc \ud558\uace0 \uc26c\uc5b4\uc694</li>') +
+      '</ul></div>';
+    if (I.sat && !SEOI) h += '<div class="wbbox wbsat"><b>\ud83d\udd01 \uc624\ub298\uc740 \ud1a0\uc694\uc77c \u2014 \ub2e4\uc9c0\uae30 \ub0a0\uc774\uc5d0\uc694</b>' +
+      '<p>\uc0c8\ub85c \ubc30\uc6b4 \uac83\uc744 \ub354 \ub2e8\ub2e8\ud558\uac8c \ud558\ub294 \ub0a0\uc774\uc5d0\uc694. \uc624\ub298\uc758 \ud559\uc2b5\uc744 \ub9c8\uce58\uace0, \ud2c0\ub838\ub358 \ubb38\uc81c\ub97c \ud55c \ubc88 \ub354 \ubd10\uc694.</p></div>';
+    h += '<p class="wbtip">' + (n ? n + '\uac00 ' : '') + (SEOI
+      ? '\ud559\uad50\uc5d0 \uac00\uae30 \uc804\uc5d0 \ucc9c\ucc9c\ud788 \uc900\ube44\ud558\uba74 \ub3fc\uc694. \uae09\ud560 \uac70 \uc5c6\uc5b4\uc694.'
+      : '\ub9e4\uc77c \uc870\uae08\uc529\ub9cc \ud574\ub3c4 \ubc29\ud559\uc774 \ub05d\ub0a0 \ub54c\ucbe4\uc5d0\ub294 \uaf64 \uba40\ub9ac \uc640 \uc788\uc744 \uac70\uc608\uc694.') + '</p>';
+    h += '</section>';
+    try { show(h, SEOI ? '#3D7BF2' : '#2F6FB5'); } catch(e){ $app.innerHTML = h; }
+  }
+
+  function banner(){
+    try {
+      if (!onNow()) return;
+      var at = document.querySelector('#app .tdprog');
+      if (!at || document.querySelector('#app .wbbar2')) return;
+      var I = info();
+      at.insertAdjacentHTML('beforebegin',
+        '<button type="button" class="wbbar2' + (I.sat && !SEOI ? ' wbsatb' : '') + '">' +
+        '<span class="wb1">' + (SEOI ? '\ud83c\udf92' : '\u26c4') + '</span>' +
+        '<span class="wb2"><b>' + (SEOI ? '\ud559\uad50 \uac00\uae30\uae4c\uc9c0 ' : '\uac1c\ud559\uae4c\uc9c0 ') + I.left + '\uc77c</b>' +
+        '<span>' + (I.sat && !SEOI ? '\uc624\ub298\uc740 \ud1a0\uc694\uc77c \u00b7 \ub2e4\uc9c0\uae30 \ub0a0\uc774\uc5d0\uc694'
+                                   : (SEOI ? '\uc720\uce58\uc6d0\uc744 \ub9c8\uce5c \uc9c0 ' : '\ubc29\ud559 ') + I.nth + '\uc77c\uc9f8') + '</span></span>' +
+        '<span class="wb3">\u203a</span></button>');
+      var b = document.querySelector('#app .wbbar2');
+      if (b) b.onclick = function(){ say('start'); try { VIEW = 'wb'; } catch(e){} view(); };
+    } catch(e){}
+  }
+
+  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments);
+      try { if (!SUBJ[subj]) setTimeout(banner, 0); } catch(e){}
+      return r; }; }
+  { var _ri = routeInner; routeInner = function(v){
+      if (v === 'wb'){ try { VIEW = 'wb'; } catch(e){} return view(); }
+      return _ri.apply(this, arguments); }; }
+  try { setTimeout(banner, 0); setTimeout(banner, 500); setTimeout(banner, 1600); } catch(e){}
+
+  window.__wb = { info: info, view: view, on: onNow };
+})();
+</script>
+<style>
+#app .wbbar2{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:12px 0;padding:12px 14px;border:0;border-radius:16px;text-align:left;cursor:pointer;color:#132F4F;background:linear-gradient(135deg,#E3F0FF,#C9E2FB 55%,#AFD2F5);box-shadow:0 2px 8px rgba(40,90,150,.24)}
+#app .wbbar2 .wb1{font-size:1.5rem;line-height:1}
+#app .wbbar2 .wb2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#app .wbbar2 .wb2 b{font-size:1rem}
+#app .wbbar2 .wb2 span{font-size:.84rem;opacity:.82;line-height:1.35}
+#app .wbbar2 .wb3{font-size:1.2rem;opacity:.55}
+#app .wbbar2.wbsatb{background:linear-gradient(135deg,#FFF0D9,#FFE0B0 55%,#FFCE86);color:#5A3B10}
+#app .wbp .wbbig{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:6px 0 10px}
+#app .wbp .wbbig b{font-size:3rem;line-height:1;font-weight:800}
+#app .wbp .wbbig span{font-size:1rem;opacity:.75}
+#app .wbp .wbbar{height:10px;border-radius:999px;background:rgba(47,111,181,.16);overflow:hidden;margin:0 0 10px}
+#app .wbp .wbbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6FB1F0,#2F6FB5)}
+#app .wbp .wbsub{margin:0 0 16px;text-align:center;font-size:.92rem;line-height:1.6;opacity:.85}
+#app .wbp .wbbox{margin:0 0 12px;padding:12px 14px;border-radius:13px;background:rgba(47,111,181,.07);border:1px solid rgba(47,111,181,.16)}
+#app .wbp .wbbox > b{display:block;margin:0 0 6px;font-size:.96rem}
+#app .wbp .wbbox p{margin:0;font-size:.92rem;line-height:1.65}
+#app .wbp .wbbox ul{margin:0;padding-left:1.1em}
+#app .wbp .wbbox li{margin:0 0 5px;font-size:.92rem;line-height:1.6;word-break:keep-all}
+#app .wbp .wbsat{background:rgba(240,165,40,.12);border-color:rgba(200,140,30,.3)}
+#app .wbp .wbtip{margin:14px 0 0;font-size:.88rem;line-height:1.65;opacity:.78;word-break:keep-all}
+</style>
+<!-- ===== WINTERBREAK 끝 ===== -->
 </body>
 
 
