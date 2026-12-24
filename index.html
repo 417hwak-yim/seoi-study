@@ -7814,9 +7814,16 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
 (function(){
   const COL='#C2410C';
   const SCHOOL=[
+    /* ===== 미술학원 (2026-12-24) ===== */
+    {id:'art-week-2701', date:'2026-12-29', end:'2027-02-26', dow:[2,4], skip:['2027-01-05','2027-01-07'], cat:'학원', icon:'🎨', title:'미술학원 가는 날 (화요일·목요일)', place:'미술학원', time:'목요일 오후 5시 유치부 특강',
+     note:'서이는 화요일과 목요일에 미술학원에 가요. 목요일에는 오후 5시에 유치부 특강이 있어요. 미술학원 방학인 1월 5일·7일은 쉬어요.'},
+    {id:'art-off-270101', date:'2027-01-01', cat:'방학', icon:'🎨', title:'미술학원 휴원 (새해 첫날)', place:'미술학원',
+     note:'새해 첫날이라 미술학원을 쉬어요.'},
+    {id:'art-vac-2701', date:'2027-01-05', end:'2027-01-09', cat:'방학', icon:'🎨', remind:1, title:'미술학원 방학', place:'미술학원',
+     note:'1월 5일(화)부터 9일(토)까지 미술학원이 방학이에요. 서이가 가는 화요일(5일)과 목요일(7일)도 쉬어요. 1월 12일(화)부터 다시 가요.'},
     /* ===== 2027년 1·2월 다율유치원 방과후과정 (가정통신문 2026-12-23) ===== */
     {id:'dy-play-2701', date:'2027-01-04', end:'2027-01-29', cat:'수업', icon:'🔧', title:'1월 놀이주제 · 생활도구', place:'유치원',
-     note:'생활 속 여러 가지 생활도구의 종류와 쓰임을 알아보고, 올바르게 쓰는 방법을 익혀요.<br>월 국악 · 화 다문화 언어 · 수 유아체육 · 목 스마트코딩 · 금 학급특색교육'},
+     note:'생활 속 여러 가지 생활도구의 종류와 쓰임을 알아보고, 올바르게 쓰는 방법을 익혀요. 월 국악 · 화 다문화 언어 · 수 유아체육 · 목 스마트코딩 · 금 학급특색교육'},
     {id:'dy-nanta-2701', date:'2027-01-06', cat:'행사', icon:'🥁', remind:1, title:'난타 뮤지컬 「쿵짝쿵짝 요리쇼」', place:'유치원 3층 강당', time:'오전 10시 40분 ~ 11시 30분',
      note:'겨울 방학 중 원내 체험활동이에요. 북을 두드리며 요리 이야기를 보는 뮤지컬이에요.'},
     {id:'dy-snow-2701', date:'2027-01-19', cat:'행사', icon:'⛄', remind:1, title:'스노우파크 체험 놀이터', place:'유치원 3층 강당', time:'오전 11시 30분 ~ 12시 10분',
@@ -7824,7 +7831,7 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
     {id:'dy-bank-2701', date:'2027-01-11', end:'2027-01-15', cat:'안내', icon:'💳', title:'1월 특성화 교재비 스쿨뱅킹', place:'유치원',
      note:'다문화언어 교재비 12,000원이 1월 11일(월)~15일(금)에 빠져나가요.'},
     {id:'dy-play-2702', date:'2027-02-01', end:'2027-02-23', cat:'수업', icon:'🌱', title:'2월 놀이주제 · 새로운 시작', place:'유치원',
-     note:'유치원에서의 즐거웠던 일을 떠올리며 고마운 마음을 가지고, 초등학교 생활을 기대해요.<br>월 국악 · 화 다문화 언어 · 수 유아체육 · 목 스마트코딩 · 금 학급특색교육'},
+     note:'유치원에서의 즐거웠던 일을 떠올리며 고마운 마음을 가지고, 초등학교 생활을 기대해요. 월 국악 · 화 다문화 언어 · 수 유아체육 · 목 스마트코딩 · 금 학급특색교육'},
     {id:'dy-sand-2702', date:'2027-02-03', cat:'행사', icon:'🏖️', remind:1, title:'샌드아트 「모래로 만나는 세상」', place:'유치원 3층 강당', time:'오전 11시 20분 ~ 12시 10분',
      note:'겨울 방학 중 원내 체험활동이에요. 다솜꽃1반은 11시 20분부터예요. 늦지 않게 가요.'},
     {id:'dy-seol-2702', date:'2027-02-08', end:'2027-02-09', cat:'방학', icon:'🎎', title:'설날 · 대체공휴일', note:'설날과 대체공휴일이라 유치원에 안 가요. 새해 복 많이 받으세요.'},
@@ -7907,7 +7914,11 @@ window.__cookie=function(){ VIEW='ck'; show('<button class="back" data-go="bgfun
   const md=s=>{ const d=pd(s); return (d.getMonth()+1)+'월 '+d.getDate()+'일('+WD[d.getDay()]+')'; };
   const mdS=s=>{ const d=pd(s); return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'; };
   const lastDay=N=>N.end||N.also||N.date;
-  const onDay=(N,t)=>t===N.date||t===N.also||(N.end&&t>=N.date&&t<=N.end);
+  const DOWOF=t=>{const a=t.split('-');return new Date(+a[0],+a[1]-1,+a[2]).getDay();};
+  /* dow:[요일숫자] 는 date~end 사이의 그 요일에만, skip:['날짜'] 는 그날만 빼요 */
+  const onDay=(N,t)=>{ if(N.skip&&N.skip.indexOf(t)>=0) return false;
+    if(N.dow) return !!(N.end&&t>=N.date&&t<=N.end&&N.dow.indexOf(DOWOF(t))>=0);
+    return t===N.date||t===N.also||(N.end&&t>=N.date&&t<=N.end); };
   const SNA=()=>{ STATE.snews=STATE.snews||{}; return STATE.snews; };
   const SN=id=>{ const A=SNA(); return A[id]=A[id]||{}; };
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
