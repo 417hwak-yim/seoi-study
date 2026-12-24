@@ -14047,7 +14047,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-23 (29)';
+const APPBUILD = '2026-12-25 (30)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -15579,6 +15579,234 @@ stQuiz=function(u,l){
 .grp .grgo{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:#2E6FB8;color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer}
 </style>
 <!-- ===== GRADU 끝 ===== -->
+<!-- ===== NOTEBOX 2026-12-25 시작: 아빠 쪽지함 ===== -->
+<script>
+/* ===== 아빠 쪽지함 (2026-12-25) =====
+   2027년 1월 한 달 동안, 하루에 한 장씩 아빠 쪽지가 열려요.
+   오늘 것과 지난 것은 읽을 수 있고, 아직 안 온 쪽지는 잠겨 있어요.
+   쪽지 안의 {n} {ya} {days} {les} {tr} 자리에는 진짜 기록이 들어가요.
+   미리 보기 ?nt=1 · 끄기 ?nt=0 */
+(function(){
+  if (window.__nt) return;
+  var WHO = 'seoi';    /*KIDWHO*/
+  var Y = 2027, MO = 0;
+
+  function NS(){ var S = STATE.nt = STATE.nt || {}; S.read = S.read || {}; return S; }
+  function nm(){ try { return (KID && KID.name) || ''; } catch(e){ return ''; } }
+  function ya(){ try { return (KID && KID.ya) || (nm() + '야'); } catch(e){ return nm() + '야'; } }
+  function say(k){ try { if (typeof sfx === 'function') sfx(k); } catch(e){} }
+
+  function onNow(){
+    var on = false;
+    try { var d = new Date(); on = (d.getFullYear() === Y && d.getMonth() === MO); } catch(e){}
+    try { if (/nt=1/.test(location.search)) on = true; if (/nt=0/.test(location.search)) on = false; } catch(e){}
+    return on;
+  }
+  function today(){
+    var d = new Date();
+    try { if (/nt=1/.test(location.search) && !(d.getFullYear() === Y && d.getMonth() === MO)) return 1; } catch(e){}
+    return d.getDate();
+  }
+
+  /* 쪽지에 들어갈 진짜 숫자 */
+  function st(){
+    var D = {}; try { D = STATE.days || {}; } catch(e){}
+    var ks = Object.keys(D), les = 0;
+    ks.forEach(function(k){ les += (+D[k] || 0); });
+    var tr = 0; try { tr = Object.keys((STATE.tr && STATE.tr.days) || {}).length; } catch(e){}
+    return { days: ks.length, les: les, tr: tr };
+  }
+  function fill(s){
+    var T = st();
+    return String(s)
+      .replace(/\{ya\}/g, ya())
+      .replace(/\{n\}/g, nm())
+      .replace(/\{days\}/g, T.days)
+      .replace(/\{les\}/g, T.les)
+      .replace(/\{tr\}/g, T.tr);
+  }
+
+  var NC = [
+    { t:'새해 첫날이야', b:'{ya}, 올해 첫날이네. 아빠는 아침에 네 얼굴 보는 게 제일 좋아.|올해도 잘 부탁해. 아빠가 옆에 있을게.' },
+    { t:'평소처럼', b:'어제는 새해 첫날이라 좀 들떴지?|오늘은 평소처럼 해도 돼. 평소처럼 하는 게 사실 제일 어려운 거야.' },
+    { t:'오늘은 일요일', b:'일요일은 보따리 복습만 하면 돼.|쉬는 것도 공부야. 푹 쉬어.' },
+    { t:'내일이 종업식', b:'3학년 마지막 하루네. 내일이면 3학년이 끝나.|1년 동안 참 많이 컸다.' },
+    { t:'3학년 끝! 고생했어', b:'오늘로 3학년이 끝났어. 축하해!|한 해 동안 학교 다니느라, 공부하느라 정말 수고 많았어. 아빠가 다 봤어.' },
+    { t:'방학 첫날이다', b:'오늘부터 방학이야. 늦잠 자도 돼.|대신 공부방은 날마다 조금씩만 하자. 두 달은 생각보다 길어.' },
+    { t:'아빠가 좋아하는 순간', b:'아빠는 네가 문제를 틀리고 나서 「다시 해 볼래」 하는 그 순간이 제일 좋아.|그게 똑똑한 것보다 훨씬 귀한 거야.' },
+    { t:'{days}일', b:'공부방을 연 날부터 지금까지 <b>{days}일</b>을 했대.|하루하루는 작아 보여도 모이면 이렇게 돼. 대단하다.' },
+    { t:'토요일엔 다지기', b:'토요일은 새 걸 배우는 날이 아니라, 아는 걸 더 단단하게 하는 날이야.|틀렸던 문제가 나오면 반가워해도 돼.' },
+    { t:'쉬어도 괜찮아', b:'오늘은 일요일.|아무것도 안 하고 싶으면 안 해도 돼. 아빠는 네가 쉬는 것도 좋아.' },
+    { t:'어려운 게 나오면', b:'어려운 문제가 나오면, 그건 네가 그만큼 올라왔다는 뜻이야.|쉬운 것만 나오면 아무것도 안 늘어.' },
+    { t:'보물 {tr}개', b:'지금까지 보물을 <b>{tr}개</b> 모았네.|그날 할 일을 끝까지 다 했다는 증거야. 그냥 그림이 아니야.' },
+    { t:'아빠도 틀려', b:'아빠도 아직 틀리는 게 많아. 어제도 하나 틀렸어.|어른이 되어도 그래. 그러니까 틀리는 걸 무서워하지 마.' },
+    { t:'서이가 보고 있어', b:'서이가 요즘 공부하는 거 봤어? 너 따라 하려고 그러는 거야.|네가 앉아 있으면 서이도 앉아.' },
+    { t:'한 주가 끝났네', b:'이번 주도 끝났어.|방학인데도 날마다 앉은 거, 아빠는 그게 제일 놀라워.' },
+    { t:'오늘은 천천히', b:'급할 거 없어. 한 문제를 오래 보는 게 열 문제를 빨리 푸는 것보다 나을 때가 많아.|천천히 해.' },
+    { t:'일요일', b:'보따리 복습만 하고 놀자.|오늘 뭐 하고 싶어? 아빠한테 말해 줘.' },
+    { t:'방학 절반쯤', b:'방학이 벌써 절반 가까이 지났어.|남은 날도 지금처럼만 하면 돼. 더 할 필요 없어.' },
+    { t:'{les}차시', b:'공부방에서 끝낸 학습이 <b>{les}차시</b>래.|한 번에 하나씩, 그걸 {les}번 한 거야. 숫자로 보니까 더 대단하다.' },
+    { t:'오늘이 제일 추운 날', b:'오늘은 대한이야. 한 해 가운데 가장 춥다는 날.|그런데 대한이 지나면 봄이야. 추운 게 끝나 간다는 뜻이지.' },
+    { t:'네 글씨', b:'아빠는 네 글씨를 좋아해.|예뻐서가 아니라, 한 글자씩 꾹꾹 눌러쓴 게 보여서.' },
+    { t:'잘 안 되는 날', b:'오늘 잘 안 되는 날이면, 그냥 그런 날인 거야.|내일 다시 하면 돼. 하루 못 했다고 무너지지 않아.' },
+    { t:'아빠 어릴 때', b:'아빠는 네 나이 때 공부를 잘 안 했어.|그래서 네가 날마다 앉아 있는 게 얼마나 어려운 일인지 알아. 정말 잘하고 있어.' },
+    { t:'일요일', b:'오늘은 쉬어.|대신 책 한 권만 같이 읽을래? 아빠가 읽어 줄게.' },
+    { t:'4학년 준비', b:'3월이면 4학년이야. 조금 떨리지?|괜찮아. 지금 미리 해 두고 있잖아. 학교 가면 「어, 이거 아는데?」 싶을 거야.' },
+    { t:'물어봐도 돼', b:'모르는 건 물어봐도 돼. 몇 번이든.|혼자 끙끙대는 것보다 묻는 게 훨씬 똑똑한 거야.' },
+    { t:'아빠가 미안한 것', b:'아빠가 가끔 바빠서 네 얘기를 끝까지 못 들을 때가 있어. 미안해.|오늘은 꼭 끝까지 들을게. 하고 싶은 말 있으면 해 줘.' },
+    { t:'1월이 거의 다 갔어', b:'1월이 며칠 안 남았네.|올해 첫 달을 이렇게 꽉 채워 보냈어. 시작이 좋다.' },
+    { t:'네가 자란 게 보여', b:'작년 이맘때 네가 풀던 문제를 지금 보면 쉬워 보일 거야.|문제가 쉬워진 게 아니라 네가 자란 거야.' },
+    { t:'고마워', b:'{ya}, 우리 집에 와 줘서 고마워.|공부 잘해서가 아니라 그냥 너라서 고마워.' },
+    { t:'1월 마지막 날', b:'오늘로 1월이 끝나. 쪽지 서른한 장도 다 읽었네.|2월에도 또 쓸게. 한 달 동안 정말 수고 많았어.' }
+  ];
+
+  var NS2 = [
+    { t:'새해야', b:'{ya}, 새해 첫날이야.|올해도 아빠랑 재미있게 놀자.' },
+    { t:'잘 잤어?', b:'어제 늦게 잤지?|오늘은 천천히 해도 돼.' },
+    { t:'오늘은 일요일', b:'일요일은 쉬는 날이야.|푹 놀아.' },
+    { t:'아빠는 말이야', b:'아빠는 서이가 글자 읽는 게 신기해.|언제 이렇게 컸지?' },
+    { t:'미술학원 쉬는 날', b:'오늘부터 미술학원이 쉬어.|집에서 아빠 그려 줄래?' },
+    { t:'{days}일', b:'서이가 공부방을 <b>{days}일</b>이나 했어.|진짜 대단해!' },
+    { t:'졸업 축하해', b:'유치원 졸업한 거 축하해.|서이 많이 컸다.' },
+    { t:'아빠 자랑', b:'아빠는 밖에서 서이 자랑을 해.|우리 서이가 공부를 잘한다고.' },
+    { t:'천천히', b:'빨리 안 해도 돼.|천천히 하는 게 더 잘하는 거야.' },
+    { t:'일요일', b:'오늘은 쉬어.|뭐 하고 놀까?' },
+    { t:'틀려도 돼', b:'틀려도 괜찮아.|다시 하면 되니까.' },
+    { t:'보물 {tr}개', b:'보물을 <b>{tr}개</b>나 모았어!|아빠는 하나도 못 모았는데.' },
+    { t:'손 잡고', b:'오늘 아빠 손 잡고 산책 갈까?|추우니까 장갑 끼고.' },
+    { t:'약속을 지켰어', b:'서이가 공부하면 아빠가 기뻐.|서이가 약속을 지켰으니까.' },
+    { t:'잘했어', b:'이번 주도 다 했네.|서이 최고!' },
+    { t:'토요일', b:'토요일이야.|오늘은 아는 거 다시 해 보는 날이야.' },
+    { t:'쉬는 날', b:'오늘은 일요일!|실컷 놀아.' },
+    { t:'서이 글자', b:'서이가 쓴 글자 아빠가 봤어.|점점 예뻐지고 있어.' },
+    { t:'학교', b:'3월이면 학교에 가.|조금 무섭지? 아빠도 그랬어. 괜찮아.' },
+    { t:'제일 추운 날', b:'오늘이 한 해에서 제일 춥대.|따뜻하게 입어.' },
+    { t:'웃는 얼굴', b:'서이 웃는 얼굴이 아빠는 제일 좋아.|오늘도 많이 웃자.' },
+    { t:'힘들면', b:'힘들면 쉬어도 돼.|억지로 안 해도 돼.' },
+    { t:'아빠 어릴 때', b:'아빠도 일곱 살 때가 있었어.|그때 아빠는 글자를 잘 몰랐어.' },
+    { t:'일요일', b:'오늘은 쉬어.|책 한 권 읽어 줄까?' },
+    { t:'이름 쓰기', b:'서이 이름 쓸 줄 알지?|아빠한테 한 번 써 줘.' },
+    { t:'물어봐', b:'모르면 물어봐.|아빠가 알려 줄게.' },
+    { t:'안아 줄게', b:'오늘 아빠가 꼭 안아 줄게.|이리 와.' },
+    { t:'1월이 끝나 가', b:'1월이 거의 다 갔어.|서이 참 잘했어.' },
+    { t:'{les}개', b:'서이가 공부를 <b>{les}개</b>나 끝냈어.|와, 많다!' },
+    { t:'고마워', b:'{ya}, 우리 집에 와 줘서 고마워.|그냥 서이라서 좋아.' },
+    { t:'마지막 쪽지', b:'1월 쪽지가 끝났어.|2월에 또 쓸게. 한 달 동안 잘했어!' }
+  ];
+
+  function NOTE(){ return WHO === 'seoi' ? NS2 : NC; }
+  function dk(d){ return Y + '-01-' + (d < 10 ? '0' + d : d); }
+  function unread(){
+    var S = NS(), t = today(), c = 0;
+    for (var d = 1; d <= t && d <= 31; d++) if (!S.read[dk(d)]) c++;
+    return c;
+  }
+
+  function card(d){
+    var L = NOTE()[d - 1]; if (!L) return '';
+    var ps = fill(L.b).split('|').map(function(x){ return '<p>' + x + '</p>'; }).join('');
+    return '<div class="ntpaper"><div class="ntday">1월 ' + d + '일</div>' +
+      '<h3>' + fill(L.t) + '</h3>' + ps +
+      '<div class="ntsign">\u2014 \uc544\ube60\uac00</div></div>';
+  }
+
+  function view(){
+    var t = today(), S = NS(), h = '';
+    h += '<div class="ntwrap' + (WHO === 'seoi' ? ' ntbig' : '') + '"><div class="nthead"><span>\u2709\ufe0f</span><b>\uc544\ube60 \ucabd\uc9c0\ud568</b>' +
+         '<small>1\uc6d4 \ub3d9\uc548 \ud558\ub8e8\uc5d0 \ud55c \uc7a5\uc529 \uc640\uc694</small></div>';
+    h += card(t);
+    if (!S.read[dk(t)]){ S.read[dk(t)] = 1; try { saveLocal(); } catch(e){} }
+    var past = '';
+    for (var d = t - 1; d >= 1; d--){
+      var L = NOTE()[d - 1]; if (!L) continue;
+      past += '<button type="button" class="ntold" data-d="' + d + '">' +
+              '<span class="ntoldd">1\uc6d4 ' + d + '\uc77c</span>' +
+              '<span class="ntoldt">' + fill(L.t) + '</span><span class="ntoldc">\u203a</span></button>' +
+              '<div class="ntoldb" id="ntob' + d + '" hidden></div>';
+    }
+    if (past) h += '<div class="ntlist"><div class="ntlt">\uc9c0\ub09c \ucabd\uc9c0</div>' + past + '</div>';
+    var left = 31 - t;
+    if (left > 0) h += '<div class="ntlock">\ud83d\udd12 \uc544\uc9c1 \uc548 \uc628 \ucabd\uc9c0\uac00 <b>' + left + '\uc7a5</b> \ub0a8\uc558\uc5b4\uc694. \ub0a0\ub9c8\ub2e4 \ud55c \uc7a5\uc529 \uc5f4\ub824\uc694.</div>';
+    h += '<button type="button" class="ntback">\u2190 \ub3cc\uc544\uac00\uae30</button></div>';
+    $app.innerHTML = h;
+    try {
+      [].slice.call($app.querySelectorAll('.ntold')).forEach(function(b){
+        b.onclick = function(){
+          var d = +b.getAttribute('data-d'), box = document.getElementById('ntob' + d);
+          if (!box) return;
+          if (box.hidden){ box.innerHTML = card(d); box.hidden = false; say('pop'); var S2 = NS(); if (!S2.read[dk(d)]){ S2.read[dk(d)] = 1; try { saveLocal(); } catch(e){} } }
+          else { box.hidden = true; box.innerHTML = ''; }
+        };
+      });
+      var bk = $app.querySelector('.ntback');
+      if (bk) bk.onclick = function(){ say('tap'); try { VIEW = 'start'; } catch(e){} view2(); };
+    } catch(e){}
+  }
+  function view2(){ try { routeInner('start'); } catch(e){} }
+
+  function banner(){
+    try {
+      if (!onNow()) return;
+      var pr = document.querySelector('#app .tdprog');
+      if (!pr || document.querySelector('#app .ntbar')) return;
+      var u = unread();
+      pr.insertAdjacentHTML('beforebegin',
+        '<button type="button" class="ntbar' + (u ? ' ntnew' : '') + '">' +
+        '<span class="ntb1">\u2709\ufe0f</span><span class="ntb2"><b>\uc544\ube60 \ucabd\uc9c0' +
+        (u ? '\uac00 \uc640 \uc788\uc5b4\uc694' : '\ud568') + '</b>' +
+        '<span>' + (u ? '\uc548 \uc77d\uc740 \ucabd\uc9c0 ' + u + '\uc7a5' : '\uc9c0\ub09c \ucabd\uc9c0\ub97c \ub2e4\uc2dc \uc77d\uc5b4 \ubcfc \uc218 \uc788\uc5b4\uc694') +
+        '</span></span><span class="ntb3">\u203a</span></button>');
+      var b = document.querySelector('#app .ntbar');
+      if (b) b.onclick = function(){ say('start'); try { VIEW = 'nt'; } catch(e){} view(); };
+    } catch(e){}
+  }
+
+  { var _st = start; start = function(subj){ var r = _st.apply(this, arguments);
+      try { if (!SUBJ[subj]) setTimeout(banner, 0); } catch(e){}
+      return r; }; }
+  /* 층이 맨 뒤에 붙으면 첫 화면이 이미 그려진 뒤라 띠가 안 붙어요. 직접도 몇 번 시도해요. */
+  try { setTimeout(banner, 0); setTimeout(banner, 400); setTimeout(banner, 1500); } catch(e){}
+  { var _ri = routeInner; routeInner = function(v){
+      if (v === 'nt'){ try { VIEW = 'nt'; } catch(e){} return view(); }
+      return _ri.apply(this, arguments); }; }
+
+  window.__nt = { view: view, on: onNow, unread: unread, card: card, note: NOTE, fill: fill };
+})();
+</script>
+<style>
+#app .ntbar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:12px 0;padding:12px 14px;border:0;border-radius:16px;text-align:left;cursor:pointer;color:#2E2016;background:linear-gradient(135deg,#FFF3DC,#F4DFBA 55%,#E8CB9C);box-shadow:0 2px 8px rgba(150,110,60,.28)}
+#app .ntbar .ntb1{font-size:1.5rem;line-height:1}
+#app .ntbar .ntb2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#app .ntbar .ntb2 b{font-size:1rem}
+#app .ntbar .ntb2 span{font-size:.84rem;opacity:.85;line-height:1.35}
+#app .ntbar .ntb3{font-size:1.2rem;opacity:.6}
+#app .ntbar.ntnew{background:linear-gradient(135deg,#FFE4E1,#FFC9BF 55%,#F7AE9F);color:#5B1E12}
+#app .ntwrap{padding:4px 0 24px}
+#app .nthead{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#app .nthead span{font-size:1.6rem}
+#app .nthead b{font-size:1.15rem}
+#app .nthead small{flex-basis:100%;font-size:.82rem;opacity:.7}
+#app .ntpaper{position:relative;box-sizing:border-box;padding:18px 16px 14px;border-radius:14px;background:#FFFCF3;border:1px solid #E6D9BE;box-shadow:0 2px 10px rgba(120,95,55,.18);color:#2E2419}
+#app .ntpaper .ntday{font-size:.78rem;letter-spacing:.04em;color:#A8906A;margin:0 0 6px}
+#app .ntpaper h3{margin:0 0 10px;font-size:1.08rem;color:#7A4B1E;line-height:1.35}
+#app .ntpaper p{margin:0 0 8px;font-size:.96rem;line-height:1.72;word-break:keep-all}
+#app .ntpaper p:last-of-type{margin-bottom:10px}
+#app .ntpaper .ntsign{text-align:right;font-size:.86rem;color:#9A7A4E}
+#app .ntlist{margin:18px 0 0}
+#app .ntlist .ntlt{font-size:.84rem;opacity:.65;margin:0 0 8px}
+#app .ntold{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 6px;padding:10px 12px;border:1px solid #E6DCC8;border-radius:11px;background:#FFFDF8;color:#4A3A28;text-align:left;cursor:pointer}
+#app .ntold .ntoldd{flex:0 0 auto;font-size:.78rem;color:#A8906A}
+#app .ntold .ntoldt{flex:1;min-width:0;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .ntold .ntoldc{flex:0 0 auto;opacity:.5}
+#app .ntoldb{margin:0 0 10px}
+#app .ntlock{margin:16px 0 0;padding:11px 13px;border-radius:11px;background:rgba(120,95,55,.08);font-size:.86rem;line-height:1.6;color:#6B5A42}
+#app .ntwrap.ntbig .ntpaper h3{font-size:1.18rem}
+#app .ntwrap.ntbig .ntpaper p{font-size:1.06rem;line-height:1.8}
+#app .ntwrap.ntbig .ntold .ntoldt{font-size:.98rem}
+#app .ntwrap.ntbig .nthead b{font-size:1.25rem}
+#app .ntback{display:block;width:100%;margin:18px 0 0;padding:12px;border:0;border-radius:12px;background:#EFE6D4;color:#4A3A28;font-size:.95rem;cursor:pointer}
+</style>
+<!-- ===== NOTEBOX 끝 ===== -->
 </body>
 
 
