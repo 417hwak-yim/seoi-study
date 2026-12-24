@@ -3528,7 +3528,7 @@ cards+='<button class="todaycard'+(did?' did':'')+'" style="--u:'+S.color+'" dat
   const rs=resumeInfo();
   /* 채이 공부방처럼 처음 화면에는 따로 두지 않아요 (단계에 들어가면 '○번 문제부터 이어서 풀기'가 나와요) */
   if(false) h+='<button class="lesson" style="--u:'+rs.u.color+';width:100%;margin-top:18px" data-go="resume"><span class="n">이어서 풀기</span><span><b>'+KID.ya+', 지난번에 풀던 문제 이어서 풀까?</b><span>'+GN(rs.u.g)+' '+rs.u.label+' '+(rs.r.l+1)+'단계 '+LN(rs.u,rs.r.l)[0]+', '+(rs.r.i+1)+'번 문제부터 이어서 풀어요.</span></span><span class="go pic" style="font-size:1.6rem">📖</span></button>';
-  { const M=mgState(); if(M.pend) h+='<button class="lesson" style="--u:#7A3E6A;width:100%;margin-top:18px" data-go="mg"><span class="n">게임 시간</span><span><b>'+(M.pend.rev?MGAMES[M.pend.k][0]+' '+MGAMES[M.pend.k][1]:'🎁 아직 비밀!')+'</b><span>'+(M.pend.rev?M.pend.sec+'초 동안 할 수 있어요.':'종이를 뜯으면 어떤 게임인지 나와요.')+'</span></span><span class="go pic" style="font-size:1.6rem">🎮</span></button>'; }
+  { const M=mgState(); if(M.pend) h+='<button class="lesson" style="--u:#7A3E6A;width:100%;margin-top:18px" data-go="mg"><span class="n">게임 시간</span><span><b>'+(M.pend.rev?MGAMES[M.pend.k][0]+' '+MGAMES[M.pend.k][1]:(window.__tease?window.__tease()[0]:'🎁 아직 비밀!'))+'</b><span>'+(M.pend.rev?M.pend.sec+'초 동안 할 수 있어요.':(window.__tease?window.__tease()[1]:'종이를 뜯으면 어떤 게임인지 나와요.'))+'</span></span><span class="go pic" style="font-size:1.6rem">🎮</span></button>'; }
   const gcount=g=>{ const G=GRADES[g]; return [G.units.reduce((c,u)=>c+slotsOf(u).filter(l=>prog[u.id+'-'+l]).length,0), G.units.reduce((c,u)=>c+slotsOf(u).length,0)]; };
   if(!subj){
     h+='<section class="grades">';
@@ -5458,9 +5458,39 @@ const MGWINTER="\u003cscript\u003e(function(){var on=false;try{on=new Date().get
  +"function add(){var b=document.body||document.documentElement;b.appendChild(gl);b.appendChild(w);b.appendChild(g);}"
  +"if(document.body)add();else document.addEventListener('DOMContentLoaded',add);})();\u003c/script\u003e";
 
+const MGLUNAR="\u003cscript\u003e(function(){var on=false;try{on=new Date().getMonth()===1;}catch(e){}"
+ +"try{if(/yut=1/.test(location.search))on=true;}catch(e){}"
+ +"try{if(parent&&parent.location&&/yut=1/.test(parent.location.search))on=true;}catch(e){}"
+ +"try{if(parent&&parent.document&&parent.document.documentElement.classList.contains('lunar'))on=true;}catch(e){}"
+ +"try{window.__LUNAR=on;}catch(e){}"
+ +"if(!on)return;"
+ +"var st=document.createElement('style');"
+ +"st.textContent='.ln-band{position:fixed;left:0;right:0;top:0;height:34px;pointer-events:none;z-index:2147483000}"
+ +".ln-band .cord{position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(180deg,#C0392B,#8E2B2B);box-shadow:0 1px 3px rgba(80,25,20,.4)}"
+ +".ln-band .knot{position:absolute;top:1px;width:9px;height:9px;border-radius:2px;transform:rotate(45deg)}"
+ +".ln-band b{position:absolute!important;top:5px!important;width:auto!important;height:auto!important;font-size:17px;font-weight:400;line-height:1;transform-origin:50% 0;animation:lnsway 3.2s ease-in-out infinite alternate}"
+ +"@keyframes lnsway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}"
+ +".ln-kites{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:2147482999}"
+ +".ln-kites i{position:absolute;font-style:normal;opacity:.8;font-size:20px;filter:drop-shadow(0 2px 3px rgba(80,40,20,.3));animation:lnfly linear infinite}"
+ +"@keyframes lnfly{from{transform:translate3d(-12vw,0,0) rotate(-10deg)}to{transform:translate3d(112vw,-7vh,0) rotate(10deg)}}"
+ +".ln-glow{position:fixed;left:0;right:0;top:0;height:36vh;pointer-events:none;z-index:2147482998;background:radial-gradient(120% 70% at 50% 0%,rgba(230,170,80,.24),rgba(230,170,80,0) 72%)}';"
+ +"(document.head||document.documentElement).appendChild(st);"
+ +"var g=document.createElement('div');g.className='ln-band';"
+ +"var gh='\u003cspan class=\u0022cord\u0022\u003e\u003c/span\u003e';"
+ +"var KC=['#2E6DA4','#D9A425','#1F8A70','#8E2B2B','#F3EAD6'];"
+ +"for(var j=0;j\u003c14;j++){gh+='\u003cspan class=\u0022knot\u0022 style=\u0022left:'+(3+j*7.1).toFixed(1)+'%;background:'+KC[j%5]+'\u0022\u003e\u003c/span\u003e';}"
+ +"var BAG=['\ud83e\udde7','\ud83c\udfee','\ud83e\udde7'];"
+ +"for(var k=0;k\u003c5;k++){gh+='\u003cb style=\u0022left:'+(9+k*20).toFixed(1)+'%;animation-delay:-'+(k*0.55).toFixed(2)+'s\u0022\u003e'+BAG[k%3]+'\u003c/b\u003e';}"
+ +"g.innerHTML=gh;"
+ +"var w=document.createElement('div');w.className='ln-kites';var h='';"
+ +"for(var i=0;i\u003c3;i++){h+='\u003ci style=\u0022top:'+(12+i*17)+'%;animation-duration:'+(26+i*9)+'s;animation-delay:-'+(i*11)+'s\u0022\u003e\ud83e\ude81\u003c/i\u003e';}"
+ +"w.innerHTML=h;var gl=document.createElement('div');gl.className='ln-glow';"
+ +"function add(){var b=document.body||document.documentElement;b.appendChild(gl);b.appendChild(w);b.appendChild(g);}"
+ +"if(document.body)add();else document.addEventListener('DOMContentLoaded',add);})();\u003c/script\u003e";
+
 const MGEXT={};   /* 따로 뺀 큰 게임 파일 (index.html 옆에 함께 올려요) */
 const MGREADY="\u003cscript\u003e\n/* MGREADY 2026-12-14: 게임이 「손가락을 받을 채비」가 끝났다고 공부방에 알려요.\n   까닭: 글(HTML)만 다 읽혀도 게임 코드가 아직 안 돌면 눌러도 아무 일이 안 일어나요.\n   화면은 보이니 아이는 눌러 보고 「터치가 안 돼요」 하게 되지요.\n   이제 게임이 누르기·끌기를 받는 자리를 처음 만들면 그때 공부방에 알리고,\n   공부방은 그 신호를 받고 나서 가림막을 걷어요. */\n(function(){\n var sent=false;\n function tell(){ if(sent) return; sent=true; try{ parent.postMessage({__mgready:1},'*'); }catch(e){} }\n try{\n  var P=EventTarget.prototype, orig=P.addEventListener, RX=/^(pointerdown|touchstart|mousedown|click)$/i;\n  P.addEventListener=function(t,f,o){ try{ if(f&&RX.test(String(t))) setTimeout(tell,0); }catch(e){} return orig.call(this,t,f,o); };\n }catch(e){}\n /* onclick 으로만 받는 게임도 있으니, 다 읽히면 조금 뒤에 알려요 */\n function done(){ setTimeout(tell,80); }\n if(document.readyState==='complete') done(); else { try{ addEventListener('load',done); }catch(e){} }\n /* 아무 소식이 없어도 4초 뒤에는 알려요 (게임이 영영 안 열리는 일은 없게) */\n setTimeout(tell,4000);\n})();\n\u003c/script\u003e";
-const MGSD=k=>{ const s=MGSRCGET()[k], m=/\u003chead[^\u003e]*\u003e/i.exec(s), G=MGGUARD+MGXMAS+MGWINTER+MGREADY; return m?s.slice(0,m.index+m[0].length)+G+s.slice(m.index+m[0].length):G+s; };
+const MGSD=k=>{ const s=MGSRCGET()[k], m=/\u003chead[^\u003e]*\u003e/i.exec(s), G=MGGUARD+MGXMAS+MGWINTER+MGLUNAR+MGREADY; return m?s.slice(0,m.index+m[0].length)+G+s.slice(m.index+m[0].length):G+s; };
 
 /* 2026-11-15: 큰 보드게임(하늘 기계섬 잇기·훈민 큐브)은 따로 만든 파일을 작은 창 안에서 그대로 열어요.
    공부가 아니라 그냥 재미로 하는 놀이라, 시간 제한도 도장도 없어요. */
@@ -13417,6 +13447,248 @@ PX.push('#9ED8F5', '#5DB4E8', '#2E7D4F', '#A8DC7A', '#F6C9A0', '#6B3E26', '#F2D4
   };
 })();
 </script>
+<!-- ===== 게임 카드 「아직 비밀!」 문구를 달에 맞추기 (2026-12-24) ===== -->
+<script>
+/* 홈 화면 게임 카드의 안내말이 달마다 뽑기판과 같은 말을 쓰게 해요.
+   (12월 선물 종이 · 1월 눈덩이 · 2월 윷. 그 밖의 달은 예전 그대로예요) */
+window.__tease=function(){
+  var m=11; try{ m=new Date().getMonth(); }catch(e){}
+  try{
+    if(/xmas=1/.test(location.search)) m=11;
+    else if(/snow=1/.test(location.search)) m=0;
+    else if(/yut=1/.test(location.search)) m=1;
+  }catch(e){}
+  /* 일요일엔 뽑기판 대신 고르기 판이 떠요 */
+  try{ if(new Date().getDay()===0) return ['🎲 아직 비밀!','일요일엔 하고 싶은 게임을 골라요.']; }catch(e){}
+  if(m===0) return ['⛄ 아직 비밀!','눈덩이를 굴리면 어떤 게임인지 나와요.'];
+  if(m===1) return ['🧧 아직 비밀!','윷을 던지면 어떤 게임인지 나와요.'];
+  return ['🎁 아직 비밀!','종이를 뜯으면 어떤 게임인지 나와요.'];
+};
+</script>
+<!-- ===== 2월 설날 윷놀이 뽑기판 (2026-12-24) ===== -->
+<script>
+/* 2월 한 달 동안 게임 뽑기판이 설날 윷놀이로 바뀌어요.
+   윷을 던져 나온 끗수만큼 말이 윷판을 돌고, 말이 멈춘 칸의 게임이 열려요.
+   (평소 뽑기판 코드도, 12월 선물 뽑기도, 1월 눈덩이도 그대로 두고 2월에만 이 판이 대신 나와요.
+    ?yut=1 로 미리 볼 수 있고 ?yut=0 으로 끌 수 있어요)
+   윷과 윷판은 바깥 그림 없이 CSS 와 SVG 로만 그려요. */
+(function(){
+  var on=false;
+  try{ on = new Date().getMonth()===1; }catch(e){}
+  try{ if(/yut=1/.test(location.search)) on=true; if(/yut=0/.test(location.search)) on=false; }catch(e){}
+  if(!on || typeof mgOffer!=='function') return;
+
+  var N=20;
+  /* 오방색을 조금씩만 써요 (청·적·황·흑·백) */
+  var COL=['#2E6DA4','#C0392B','#D9A425','#4A4A4A','#1F8A70'];
+  /* 둘레 20칸을 6×6 판의 가장자리에 놓아요 (오른쪽 아래 출발 → 왼쪽으로 한 바퀴) */
+  var POS=[[6,6],[6,5],[6,4],[6,3],[6,2],[6,1],[5,1],[4,1],[3,1],[2,1],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[2,6],[3,6],[4,6],[5,6]];
+  var CORNER={0:1,5:1,10:1,15:1};
+
+  var css=document.createElement('style');
+  css.textContent=
+    '#yutg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:linear-gradient(180deg,#8E2B2B 0%,#B9533F 40%,#E7C79A 100%);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}'
+   +'#yutg .yg{width:100%;max-width:356px;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;z-index:2}'
+   +'#yutg .yrib{padding:9px 22px;border-radius:999px;background:linear-gradient(90deg,#A4262C,#D9A425);color:#fff;font-weight:800;font-size:19px;box-shadow:0 3px 0 rgba(70,20,20,.3)}'
+   +'#yutg .ysub{margin:0;color:#FFF3DC;font-size:14px;font-weight:700;text-align:center;text-shadow:0 1px 2px rgba(80,25,25,.5)}'
+   +'#yutg .yrow{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}'
+   +'#yutg .yslot{border:2px solid var(--c);border-radius:10px;background:rgba(255,250,240,.95);padding:4px 0;text-align:center}'
+   +'#yutg .yslot b{display:block;font-size:10px;color:#5A4632}#yutg .yslot span{font-size:19px;line-height:1.2}'
+   /* 윷판: 한지 미색 바탕에 먹색 선 */
+   +'#yutg .yboard{position:relative;width:100%;padding:9px;border-radius:14px;background:linear-gradient(180deg,#FBF3E0,#F2E6CC);border:3px solid #7A4A2B;box-shadow:0 6px 0 rgba(70,35,20,.32);display:grid;aspect-ratio:1;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:4px}'
+   +'#yutg .yline{grid-area:1/1/7/7;pointer-events:none;z-index:0}'
+   +'#yutg .yc{position:relative;z-index:1;opacity:1;border:0;padding:0;border-radius:50%;cursor:default;background:radial-gradient(circle at 36% 30%,#fff 0 30%,#FFF8E8 52%,#EBD9B6 88%,#D9C195 100%);box-shadow:inset -2px -3px 6px rgba(150,120,80,.3),0 2px 0 rgba(120,85,55,.28);display:flex;align-items:center;justify-content:center}'
+   +'#yutg .yc.big{box-shadow:inset -2px -3px 6px rgba(150,120,80,.3),0 2px 0 rgba(120,85,55,.28),0 0 0 3px rgba(192,57,43,.45)}'
+   +'#yutg .yc.open{background:#F0E2C4;box-shadow:inset 0 2px 5px rgba(150,120,80,.35)}'
+   +'#yutg .yc .em{font-size:min(7.4vw,27px);line-height:1}'
+   +'#yutg .yc .dot{width:34%;height:34%;border-radius:50%;background:var(--c);opacity:.62}'
+   +'#yutg .yc.big .dot{width:46%;height:46%;opacity:.78}'
+   +'#yutg .yc.here{animation:yhop .34s ease}@keyframes yhop{0%{transform:scale(1)}45%{transform:scale(1.17)}100%{transform:scale(1)}}'
+   +'#yutg .ma{position:absolute;right:-4%;bottom:-4%;z-index:3;width:52%;height:52%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 18%,#E05A4A 46%,#A4262C 100%);box-shadow:0 2px 4px rgba(90,30,25,.45),inset 0 -2px 4px rgba(90,20,20,.4);pointer-events:none}'
+   /* 가운데 4×4 자리: 윷 네 가락 */
+   +'#yutg .ymid{grid-area:2/2/6/6;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px}'
+   +'#yutg .ysticks{width:100%;display:flex;flex-direction:column;gap:5px;padding:7px;border-radius:12px;background:rgba(255,250,238,.88);box-shadow:inset 0 0 0 2px rgba(122,74,43,.22)}'
+   +'#yutg .yst{position:relative;height:15px;border-radius:999px;background:linear-gradient(180deg,#A9713F,#7C4A24 55%,#5E3519);box-shadow:0 1px 2px rgba(60,30,10,.4)}'
+   +'#yutg .yst.up{background:linear-gradient(180deg,#F6EAD0,#E6D2A8 60%,#D4BC8C)}'
+   +'#yutg .yst.mk::after{content:"";position:absolute;left:46%;top:3px;bottom:3px;width:3px;border-radius:2px;background:#B23A2E;opacity:0}'
+   +'#yutg .yst.mk.up::after{opacity:1}'
+   +'#yutg .yst.spin{animation:yspin .72s ease-out}'
+   +'@keyframes yspin{0%{transform:translateX(0) rotate(0)}30%{transform:translateX(9px) rotate(-14deg)}60%{transform:translateX(-7px) rotate(11deg)}100%{transform:translateX(0) rotate(0)}}'
+   +'#yutg .yres{min-height:22px;font-size:17px;font-weight:800;color:#8E2B2B;text-align:center;line-height:1.25}'
+   +'#yutg .ythrow{width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#D9A425,#B8861A);color:#4A2A05;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 rgba(110,75,10,.45)}'
+   +'#yutg .ythrow:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(110,75,10,.45)}'
+   +'#yutg .ythrow[disabled]{background:#D8CDB8;color:#7A7064;box-shadow:0 4px 0 rgba(120,110,95,.35);cursor:default}'
+   +'#yutg .ytip{padding:6px 14px;border-radius:999px;background:rgba(255,248,235,.95);border:2px solid #A4262C;color:#8E2B2B;font-size:14px;font-weight:800;text-align:center}'
+   /* 복주머니와 연이 떠다녀요 */
+   +'#yutg .ysky{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:1}'
+   +'#yutg .ysky i{position:absolute;font-style:normal;opacity:.9;filter:drop-shadow(0 2px 3px rgba(80,30,25,.35));animation:yfloat linear infinite}'
+   +'@keyframes yfloat{from{transform:translate3d(0,104vh,0) rotate(-8deg)}to{transform:translate3d(26px,-14vh,0) rotate(8deg)}}'
+   +'#yutg .yover{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5;background:rgba(70,22,20,.5);display:flex;align-items:center;justify-content:center;padding:16px}'
+   +'#yutg .yover[hidden]{display:none}'
+   +'#yutg .ycard{width:100%;max-width:300px;background:#FFFBF2;border:3px solid var(--c);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 0 rgba(70,25,20,.25)}'
+   +'#yutg .ycard .lbl{font-size:13px;color:#6B5540;font-weight:700}'
+   +'#yutg .ycard .ic{font-size:46px;line-height:1.25}'
+   +'#yutg .ycard .nm{font-size:19px;font-weight:800;color:#8E2B2B}'
+   +'#yutg .ycard .sec{margin:4px 0 10px;font-size:13px;color:#6B5540;font-weight:700}'
+   +'#yutg .ycard button{display:block;width:100%;margin-top:7px;padding:11px;border-radius:12px;border:0;font-size:16px;font-weight:800;cursor:pointer}'
+   +'#yutg .ycard .go{background:#A4262C;color:#fff}#yutg .ycard .later{background:#F0EADF;color:#5A4632}';
+  document.head.appendChild(css);
+
+  var AC=null;
+  function tone(f,t0,dur,type,vol){ try{ AC=(AC&&!AC.__quiet&&AC.state!=='closed')?AC:new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+t0; o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(vol||.06,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+.02); }catch(e){} }
+  var gong=function(){ tone(392,0,.7,'triangle',.05); tone(588,.05,.6,'sine',.035); };
+  var clack=function(){ [0,.07,.14,.2].forEach(function(t){ tone(230+Math.random()*120,t,.08,'square',.035); }); };
+  var step=function(){ tone(880,0,.1,'sine',.04); };
+  var sparkle=function(){ [784,988,1175,1568].forEach(function(f,i){ tone(f,i*.09,.28,'sine',.055); }); };
+
+  function em(k){ try{ return (MGAMES[k]||['🎮'])[0]; }catch(e){ return '🎮'; } }
+
+  /* 윷판의 먹색 선 (둘레와 두 지름길) */
+  function LINES(){
+    var p=[], c=function(i){ var r=POS[i][0], q=POS[i][1]; return [(q-0.5)/6*100, (r-0.5)/6*100]; };
+    for(var i=0;i<N;i++){ var a=c(i), b=c((i+1)%N);
+      p.push('<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" />'); }
+    p.push('<line x1="'+c(0)[0]+'" y1="'+c(0)[1]+'" x2="'+c(10)[0]+'" y2="'+c(10)[1]+'" />');
+    p.push('<line x1="'+c(5)[0]+'" y1="'+c(5)[1]+'" x2="'+c(15)[0]+'" y2="'+c(15)[1]+'" />');
+    return '<svg class="yline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+      +'<g stroke="#8A6239" stroke-width="0.9" stroke-linecap="round" opacity="0.55">'+p.join('')+'</g></svg>';
+  }
+
+  /* 윷 네 가락을 던져요. 첫째 가락에만 표시가 있어서, 그 가락만 뒤집히면 빽도예요. */
+  /* 끝 글자에 받침이 있는지 — 「윷이 / 모가」 처럼 조사를 읽는 소리에 맞춰요 */
+  function JONG(w){ var c=String(w).charCodeAt(String(w).length-1)-0xAC00; return (c>=0&&c<11172&&c%28)?1:0; }
+  function castYut(){
+    var flat=[], nf=0;
+    for(var i=0;i<4;i++){ var f=Math.random()<0.5; flat.push(f); if(f) nf++; }
+    var r;
+    if(nf===0)      r={n:5,nm:'모',  an:'말', again:true };
+    else if(nf===4) r={n:4,nm:'윷',  an:'소', again:true };
+    else if(nf===3) r={n:3,nm:'걸',  an:'양', again:false};
+    else if(nf===2) r={n:2,nm:'개',  an:'개', again:false};
+    else            r= flat[0] ? {n:-1,nm:'빽도',an:'',again:false} : {n:1,nm:'도',an:'돼지',again:false};
+    r.flat=flat; return r;
+  }
+
+  function dayKey(){ try{ return dkey(new Date()); }catch(e){ var n=new Date(); return n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate(); } }
+  function board(){ var d=dayKey(), B=STATE.ygb;
+    if(!B||B.d!==d||!B.t||Object.keys(B.t).length>=N) B=STATE.ygb={d:d,t:{},g:[],p:0};
+    B.g=B.g||[]; if(typeof B.p!=='number') B.p=0; return B; }
+
+  var busy=false;
+  /* 일요일(보따리)엔 윷판 대신 평소처럼 골라요 (2026-12-06 SUNXG 와 같은 까닭) */
+  var _sunOffer=mgOffer;
+  mgOffer=function(){
+    try{ if(new Date().getDay()===0 && typeof _sunOffer==='function') return _sunOffer.apply(this,arguments); }catch(e){}
+    var M=mgState(), p=M&&M.pend;
+    if(!p||busy||document.getElementById('yutg')||document.getElementById('mg-modal')) return;
+    busy=true;
+    var B=board(), G=(MGAMES[p.k]||['🎮','게임']), col=COL[B.g.length%COL.length];
+
+    var slots=''; var s=Math.max(0,B.g.length-5);
+    for(var i=0;i<5;i++){ var n=s+i, k=B.g[n];
+      slots+='<div class="yslot" style="--c:'+COL[n%COL.length]+'"><b>'+(n+1)+'번째</b><span>'+(k?em(k):'?')+'</span></div>'; }
+
+    var cells='';
+    for(var j=0;j<N;j++){ var t=B.t[j], big=CORNER[j]?' big':'';
+      cells += '<button class="yc'+(t?' open':'')+big+'" type="button" disabled data-c="'+j+'" style="grid-area:'+POS[j][0]+'/'+POS[j][1]+'" aria-label="'+(j+1)+'번 칸">'
+            + (t ? '<span class="em">'+em(t)+'</span>' : '<span class="dot" style="--c:'+COL[j%COL.length]+'"></span>') + '</button>'; }
+
+    var sticks=''; for(var q=0;q<4;q++){ sticks+='<div class="yst'+(q===0?' mk':'')+'" data-s="'+q+'"></div>'; }
+    var sky=''; var ITEM=['🧧','🪁','🧧','🪁','🏮'];
+    for(var q2=0;q2<10;q2++){ sky+='<i style="left:'+Math.round(Math.random()*92)+'%;font-size:'+(15+Math.round(Math.random()*11))+'px;animation-duration:'+(14+Math.random()*12).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s">'+ITEM[q2%ITEM.length]+'</i>'; }
+
+    var el=document.createElement('div'); el.id='yutg';
+    el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','설날 윷놀이');
+    el.innerHTML='<div class="ysky">'+sky+'</div><div class="yg"><div class="yrib">🧧 설날 윷놀이</div>'
+      +'<p class="ysub">공부 끝! 윷을 던져 말이 멈춘 칸의 게임을 해요</p>'
+      +'<div class="yrow">'+slots+'</div>'
+      +'<div class="yboard">'+LINES()+cells
+        +'<div class="ymid"><div class="ysticks">'+sticks+'</div><div class="yres" id="yg-res"></div></div>'
+      +'</div>'
+      +'<button class="ythrow" id="yg-throw" type="button">🙌 윷 던지기</button>'
+      +'<div class="ytip" id="yg-tip">도·개·걸·윷·모! 윷이나 모가 나오면 한 번 더 던져요</div></div>'
+      +'<div class="yover" hidden><div class="ycard" style="--c:'+col+'"><div class="lbl">말이 멈춘 칸에서…</div>'
+      +'<div class="ic">'+G[0]+'</div><div class="nm">'+G[1]+'</div>'
+      +'<div class="sec">'+p.sec+'초 동안 할 수 있어요</div>'
+      +'<button class="go" id="yg-go">🎮 지금 할래요</button>'
+      +'<button class="later" id="yg-later">나중에 할래요</button></div></div>';
+    document.body.appendChild(el); document.body.style.overflow='hidden';
+    gong();
+
+    var close=function(){ busy=false; el.remove(); document.body.style.overflow='';
+      try{ document.querySelectorAll('[data-go="mg"]').forEach(function(b){ b.remove(); }); }catch(e){} };
+
+    var cellEl=function(i){ return el.querySelector('.yc[data-c="'+i+'"]'); };
+    var ma=document.createElement('span'); ma.className='ma'; ma.setAttribute('aria-hidden','true');
+    var put=function(i){ var c=cellEl(i); if(c){ c.appendChild(ma); c.classList.remove('here'); void c.offsetWidth; c.classList.add('here'); } };
+    put(B.p);
+
+    var res=el.querySelector('#yg-res'), tip=el.querySelector('#yg-tip'), btn=el.querySelector('#yg-throw');
+    var stEl=[].slice.call(el.querySelectorAll('.yst'));
+    var rolls=0, MAXROLL=3, done=false;
+
+    function finish(){
+      done=true; btn.disabled=true;
+      var idx=B.p;
+      B.t[idx]=p.k; B.g.push(p.k);
+      try{ persist(); }catch(e2){}
+      var c=cellEl(idx);
+      if(c){ c.classList.add('open'); c.innerHTML='<span class="em">'+G[0]+'</span>'; c.appendChild(ma); }
+      sparkle();
+      tip.textContent='말이 멈춘 칸에서 게임이 나왔어요!';
+      setTimeout(function(){ var ov=el.querySelector('.yover'); if(ov) ov.hidden=false; }, 520);
+    }
+
+    /* 말을 한 칸씩 톡톡 옮겨요. 이미 열린 칸은 지나쳐서 빈 칸에 멈춰요. */
+    function move(n, after){
+      var left=Math.abs(n), dir=n<0?-1:1;
+      (function hop(){
+        if(left<=0){
+          var guard=0;
+          while(B.t[B.p] && guard++<N){ B.p=(B.p+dir+N)%N; put(B.p); step(); }
+          try{ persist(); }catch(e){}
+          after(); return;
+        }
+        B.p=(B.p+dir+N)%N; put(B.p); step(); left--;
+        setTimeout(hop, 190);
+      })();
+    }
+
+    btn.onclick=function(){
+      if(done||btn.disabled) return;
+      btn.disabled=true; res.textContent=''; rolls++;
+      stEl.forEach(function(d,i){ d.classList.remove('spin'); void d.offsetWidth; d.style.animationDelay=(i*0.05)+'s'; d.classList.add('spin'); });
+      clack();
+      setTimeout(function(){
+        var r=castYut();
+        stEl.forEach(function(d,i){ d.classList.toggle('up', !!r.flat[i]); });
+        res.textContent=r.nm+'!'+((r.an&&r.an!==r.nm)?' ('+r.an+')':'');
+        if(r.n===-1 && B.p===0 && Object.keys(B.t).length===0){
+          /* 출발 자리에서 빽도가 나오면 뒤로 갈 데가 없어요 — 다시 던져요 */
+          tip.textContent='빽도! 그런데 출발 자리라 뒤로 못 가요. 다시 던져 보자!';
+          btn.disabled=false; return;
+        }
+        if(r.n===-1) tip.textContent='빽도! 말이 뒤로 한 칸 가요 😮';
+        else tip.textContent=r.nm+'! 말이 '+r.n+'칸 가요';
+        setTimeout(function(){
+          move(r.n, function(){
+            if(r.again && rolls<MAXROLL){
+              tip.textContent=r.nm+(JONG(r.nm)?'이':'가')+' 나왔으니 한 번 더 던져요!';
+              btn.textContent='🙌 한 번 더 던지기'; btn.disabled=false;
+            } else finish();
+          });
+        }, 420);
+      }, 760);
+    };
+
+    el.querySelector('#yg-go').onclick=function(){ var k=p.k, sec=p.sec; M.pend=null; try{ persist(); }catch(e){} close(); try{ mgPlay(k,sec); }catch(e){} };
+    el.querySelector('#yg-later').onclick=function(){ M.pend=null; try{ persist(); }catch(e){} close(); };
+  };
+})();
+</script>
+
 
 <script>
 /* ===== GAMEFIX 2026-11-24: 오늘의 학습을 다 끝낸 날에는 게임이 꼭 한 번 열려요 =====
