@@ -1472,6 +1472,53 @@ input,textarea,select{font-size:max(16px,1em)}
 </style><style id="rdmulti-css">.rddupw{margin:8px 0;padding:10px 12px;border-radius:12px;background:#FFE3E0;border:2px solid #E5533D;color:#8A1F11;line-height:1.55;animation:rddw .5s}.rddupw small{color:#8A1F11}@keyframes rddw{0%{transform:scale(.96)}60%{transform:scale(1.02)}}.rddup{margin:10px 0;padding:12px;border-radius:14px;background:#FFF4D6;border:2px solid #F5B700}.rddup>b{display:block;margin-bottom:6px}.rddrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:4px 0}.rddupask{display:block;color:#8a5a00;line-height:1.6}.rddupask .row{margin-top:8px}.rdpicedit{margin:10px 0;padding:12px;border:2px dashed #2FA36B;border-radius:16px;background:#fff}.rdflash{animation:rdfl 1.2s}@keyframes rdfl{0%,60%{box-shadow:0 0 0 4px #FFC83A}}.rdrepick{margin:6px 0}.rdcrect{transition:left .25s,top .25s,width .25s,height .25s}.rdcrect.pick{box-shadow:0 0 0 4px #FFC83A,0 0 0 9999px rgba(0,0,0,.35)}.rdprevbtn .btn.sun{font-size:.9rem;padding:8px 12px;min-height:40px}</style>
 </head>
 <body>
+<!-- ACONE-2026-12-25 -->
+<script>
+/* ACONE 2026-12-25: 소리 장치(AudioContext)를 공부방 전체에서 딱 하나만 씁니다.
+
+   왜 넣었나: 소리가 안 난다고 알려 주는 검사(ctxCheck)가 화면을 누를 때마다
+   소리 장치를 새로 만들고 닫지 않았어요. 안드로이드 크롬은 한 쪽이 가질 수 있는
+   소리 장치 수에 한도가 있어서, 공부를 어느 정도 하면 한도에 걸려
+   말소리와 효과음이 한꺼번에 죽었어요. 크롬을 완전히 닫아야 되살아났고요.
+
+   어떻게 고쳤나: 새로 만들어 달라는 요청을 모두 같은 장치 하나로 돌려줍니다.
+   이미 있는 코드는 한 줄도 고치지 않아요(감싸기). 게임은 따로 열리는 창(iframe)이라
+   영향을 받지 않고, 지금까지처럼 제 소리 장치를 씁니다.
+   누가 실수로 장치를 닫아 버리지 않도록 닫기도 막아 둡니다. */
+(function(){
+try{
+  if(window.__ACONE) return;
+  var Real = window.AudioContext || window.webkitAudioContext;
+  if(!Real) return;
+  window.__ACONE = 1;
+  var shared = null, made = 0, asked = 0;
+
+  function get(){
+    asked++;
+    if(!shared || shared.state === 'closed'){
+      shared = new Real(); made++;
+      try{ shared.close = function(){ return Promise.resolve(); }; }catch(e){}
+    }
+    if(shared.state === 'suspended'){ try{ shared.resume(); }catch(e){} }
+    return shared;
+  }
+  function Shim(){ return get(); }
+  Shim.prototype = Real.prototype;
+  try{ Object.defineProperty(Shim, 'name', { value: 'AudioContext' }); }catch(e){}
+
+  window.AudioContext = Shim;
+  window.webkitAudioContext = Shim;
+  window.__acone = {
+    real: Real,
+    get: get,
+    made: function(){ return made; },
+    asked: function(){ return asked; },
+    state: function(){ return shared ? shared.state : 'none'; }
+  };
+}catch(e){ try{ window.__ACONEERR = String(e && e.message); }catch(_){ } }
+})();
+</script>
+
 <div id="app" class="rpaint"></div>
 <style>#app.rpaint{opacity:0;pointer-events:none}</style>
 <script>/* RPAINT-FIRST 2026-12-05: 새로고침 직후 첫 화면도 다 그린 뒤에 보여 줘요.
@@ -14100,7 +14147,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-25 (37)';
+const APPBUILD = '2026-12-25 (39)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -16245,6 +16292,71 @@ function draw(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(draw,600); });
 else setTimeout(draw,600);
+})();
+</script>
+<!-- TTSWD-2026-12-25 -->
+<script>
+/* TTSWD 2026-12-25: 말소리가 조용히 멈춰 서는 것을 지키는 파수꾼.
+
+   안드로이드 크롬은 말소리를 오래 쓰면 줄(queue)이 살아 있는 척하면서
+   아무 말도 안 하는 상태가 돼요. 그러면 낱말 읽어 주기도, 듣기 문제도
+   소리가 안 나요. 크롬을 완전히 닫아야 되살아났고요.
+
+   네 가지를 합니다. 이미 있는 코드는 한 줄도 고치지 않아요(감싸기).
+   1) 말하는 동안 7초마다 깨우기 — 크롬이 15초쯤에 스스로 멈추는 것을 막아요.
+   2) 30초 넘게 아무 기척이 없는데 '말하는 중'이면 줄을 비워요.
+      기척은 말 시작·끝·글자 넘어감으로 재요. 진짜로 말하는 중에는 안 건드려요.
+   3) 다른 앱에 갔다 돌아오거나 화면을 떠날 때 줄을 비워요 — 죽은 줄이 남지 않게.
+   4) 처음 화면을 누를 때 한 번 줄을 비워요 — 앞서 죽은 줄이 남아 있을 수 있어서.
+   끄려면 주소 끝에 ?nottswd=1 을 붙이세요. 상태는 window.__TTSWDLOG 로 봐요. */
+(function(){
+try{
+  if(window.__TTSWD) return;
+  if(typeof speechSynthesis === 'undefined') return;
+  try{ if(/[?&]nottswd=1/.test(location.search)) return; }catch(e){}
+  window.__TTSWD = 1;
+  var S = speechSynthesis;
+  var log = window.__TTSWDLOG = { pulse:0, clear:0, back:0, spoke:0 };
+  var last = Date.now();
+
+  /* 말할 때마다 기척 시각을 적어 둬요 (원래 동작은 그대로) */
+  try{
+    var _speak = S.speak.bind(S);
+    S.speak = function(u){
+      last = Date.now(); log.spoke++;
+      try{
+        ['start','end','boundary','error','mark'].forEach(function(ev){
+          u.addEventListener(ev, function(){ last = Date.now(); });
+        });
+      }catch(e){}
+      return _speak(u);
+    };
+  }catch(e){}
+
+  var tick = 0;
+  setInterval(function(){
+    try{
+      if(!S.speaking){ tick = 0; return; }
+      tick++;
+      if(tick % 7 === 0){ S.resume(); log.pulse++; }
+      if(Date.now() - last > 30000){ S.cancel(); last = Date.now(); tick = 0; log.clear++; }
+    }catch(e){}
+  }, 1000);
+
+  function clear(){ try{ S.cancel(); last = Date.now(); tick = 0; }catch(e){} }
+
+  document.addEventListener('visibilitychange', function(){
+    try{ clear(); if(document.visibilityState === 'visible') log.back++; }catch(e){}
+  });
+  window.addEventListener('pagehide', clear);
+
+  /* 첫 탭 때 한 번만 묵은 줄 비우기 */
+  var first = true;
+  document.addEventListener('click', function(){
+    if(!first) return; first = false;
+    try{ if(!S.speaking && !S.pending) S.cancel(); }catch(e){}
+  }, true);
+}catch(e){ try{ window.__TTSWDERR = String(e && e.message); }catch(_){ } }
 })();
 </script>
 </body>
