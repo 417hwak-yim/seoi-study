@@ -7678,8 +7678,12 @@ function funMenu(){ closeSheet();
       if(did.indexOf(k)>=0){ b.disabled=true; b.style.opacity='.55'; b.insertAdjacentHTML('beforeend','<p style="margin:4px 0 0;font-weight:800;color:#2E8B57">✅ 오늘은 다 했어요 · 내일 또 만나요</p>'); } }); }
   $app.querySelectorAll('[data-fun2]').forEach(b=>b.onclick=()=>{ const k=b.dataset.fun2;
     if(bgDone().indexOf(k)>=0){ try{ toast(BGNM[k]+'은 오늘 이미 했어요. 내일 또 만나요!'); }catch(e){} return; }
-    if(k!=='ck') bgMark(k);   /* 쿠키 틀 퍼즐은 그쪽 길에서 적어요 (두 번 적히면 바로 막혀요) */
-    if(k==='ant'||k==='sky'||k==='lab'||k==='word'||k==='think'||k==='mj') return bgFrame(k,()=>route('bgfun')); if(k==='ck') return route('ck');
+    /* BGKEEP 2026-12-26: 창이 진짜 뜨기 전에는 도장을 안 찍어요 */
+    var  _bgk = (k!=='ck') ? k : null;   /* 쿠키 틀 퍼즐은 그쪽 길에서 적어요 (두 번 적히면 바로 막혀요) */
+    if(k==='ant'||k==='sky'||k==='lab'||k==='word'||k==='think'||k==='mj'){ bgFrame(k,()=>route('bgfun'));
+      try{ if( _bgk && document.getElementById('bg-modal')) bgMark( _bgk); }catch(e){} return; }
+    if(k==='ck') return route('ck');
+    try{ if( _bgk) bgMark( _bgk); }catch(e){}
     const us=funUnits(); if(!us.length) return route('start'); const u=us[Math.floor(Math.random()*us.length)]; try{ setGrade(u.g); }catch(e){} ttIntro(u,0); }); }
 const funUnits=()=>CHORDER.flatMap(g=>GRADES[g].units.filter(u=>!u.rev&&u.rel==='cho'));
 /* 2026-11-15: 점검하는 동안 보드게임은 보물 미로 탐험과 한글 보드게임만 보여요.
@@ -14147,7 +14151,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-26 (40)';
+const APPBUILD = '2026-12-26 (41)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
