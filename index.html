@@ -2522,7 +2522,7 @@ WDG.forEach((V,vi)=>{ const g=501+vi, rel=V[2]; WDORDER.push(g);
     const words=rel==='syn'||rel==='ant'?items.slice(0,3).flatMap(it=>[{w:it.w,d:(rel==='syn'?'비슷한 말: ':'반대말: ')+it.p},{w:it.p,d:(rel==='syn'?'비슷한 말: ':'반대말: ')+it.w}])
       :rel==='hom'?items.map(it=>({w:it.w,d:it.ss.map(s=>s.d).join(', ')})):items.flatMap(it=>[{w:it.a,d:it.da},{w:it.b,d:it.db}]);
     const heads=rel==='hom'?items.map(it=>it.w):rel==='cf'?items.map(it=>it.a):items.map(it=>it.w);
-    let sl=heads.map(h=>h[0]).slice(0,5); while(sl.length<5) sl.push('말'); sl.push('★');
+    let sl=heads.map(h=>h[0]).slice(0,5); for(let _p=0; sl.length<5 && sl.length; _p++) sl.push(sl[_p]); while(sl.length<5) sl.push('말'); sl.push('★');
     const facts=[];
     items.forEach(it=>{ if(rel==='syn'||rel==='ant'){ facts.push({q:'‘'+it.w+'’'+(rel==='syn'?wdJo(it.w,'과','와')+' 비슷한 말':'의 반대말'),a:it.p}); facts.push({q:'‘'+it.p+'’'+(rel==='syn'?wdJo(it.p,'과','와')+' 비슷한 말':'의 반대말'),a:it.w}); }
       else if(rel==='hom') it.ss.forEach(s=>facts.push({q:wdFill(s.s).replace(it.w,'<u>'+it.w+'</u>'),qs:wdFill(s.s),a:s.e+' '+s.d}));
@@ -14151,7 +14151,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-26 (42)';
+const APPBUILD = '2026-12-26 (43)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
