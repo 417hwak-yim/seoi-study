@@ -2032,7 +2032,7 @@ const gSeq=()=>{ let s,d; [s,d]=RP([[R(1,9),1],[R(1,5)*2,2],[R(1,4)*2-1,2],[R(1,
 const NTAB=(r,c,bi)=>{ let h='<div class="ntab">'; for(let y=0;y<3;y++) for(let x=0;x<5;x++){ const v=(r+y)*10+c+x+1, k=y*5+x; h+='<span'+(k===bi?' class="q">?':'>'+v)+'</span>'; } return h+'</div>'; };
 MA[205]={name:'규칙 찾기',han:'5',step:'5단원',sub:'반복되는 규칙, 수 배열, 수 배열표',color:'#2C6E8C',units:[
  {id:'m5-rep',title:'반복되는 규칙',ko:'되풀이되는 부분 찾기',kshow:'🍎🍌🍎🍌 ?',seals:['🔴','🔵','🔴','🔵','?','★'],
-  learn:'<p class="lead">같은 것이 차례대로 되풀이되는 것을 규칙이라고 해요. 되풀이되는 부분을 찾으면 다음에 올 것을 알 수 있어요.</p>'+PROW(['🍎','🍌','🍎','🍌','🍎','🍌'])+'<div class="tip"><b>🍎🍌</b> 가 되풀이돼요. 그래서 다음은 <b>🍎</b> 예요.</div>',
+  learn:'<p class="lead">같은 것이 차례대로 되풀이되는 것을 규칙이라고 해요. 되풀이되는 부분을 찾으면 다음에 올 것을 알 수 있어요.</p>'+PROW(['🍎','🍌','🍎','🍌','🍎','🍌'])+'<div class="tip"><b>🍎🍌</b> 차례가 되풀이돼요. 그래서 다음은 <b>🍎</b> 차례예요.</div>',
   vis:()=>{ const P=gPat(), bi=R(P.unit.length,P.seq.length-2); return RP([()=>CH('다음에 올 것을 골라요',PROW(P.seq),POPT(P,P.next),P.unit.join(' ')+' 가 되풀이돼요.','picbtn'),()=>CH('빈칸에 알맞은 것을 골라요',PROW(P.seq,bi),POPT(P,P.seq[bi]),P.unit.join(' ')+' 가 되풀이돼요.','picbtn'),()=>{ const good=P.unit.join(''), bad=[...new Set([P.unit.concat(P.unit[0]).join(''),P.unit.slice(0,-1).join('')||P.unit[0],P.unit.slice().reverse().join('')])].filter(x=>x!==good).slice(0,2); return CH('되풀이되는 부분을 골라요',PROW(P.seq,-2).replace('<span class="q">?</span>',''),shuffle([{h:good,ok:1},...bad.map(h=>({h}))]),good+' 가 되풀이돼요.','wordbtn'); }])(); },
   drill:()=>MA[205].units[0].vis(),
   fact:()=>{ const P=gPat(); return {q:'<span class="pq">'+P.seq.slice(-6).join('')+' ?</span>',a:P.next,qs:'규칙에 맞는 다음 그림'}; },
@@ -3652,7 +3652,7 @@ function lessonIntro(u,l){
     go=(canRes?'<button class="btn main" data-go="resume">'+(rz.r.i+1)+'번 문제부터 이어서 풀기</button>':'')+'<button class="btn'+(canRes?'':' main')+'" data-go="learn:'+i+':'+l+'">첫 글자 '+P[0].c+' 시작하기</button><button class="btn" data-go="quiz:'+i+':'+l+'">퀴즈만 풀기</button>';
   }else if(l===2){
     const c=u.chars[0];
-    h+='<p class="lead">'+KID.call+' 한자에는 뜻(훈)과 소리(음)가 함께 있어요.</p><div class="tip"><b>뜻과 소리</b> <span class="hj" style="font-size:1.4rem">'+c.c+'</span> 는 “'+hs(c)+'”. 앞의 “'+c.h+'”이 뜻이고, 뒤의 “'+c.s+'”이 소리예요. 낱말을 읽을 때는 소리로 읽어요.</div><div class="tablewrap"><table style="min-width:0"><tr><th>한자</th><th>뜻(훈)</th><th>소리(음)</th></tr>'+u.chars.map(x=>'<tr><td class="hj" style="font-size:1.6rem">'+x.c+'</td><td>'+x.h+'</td><td><b>'+x.s+'</b></td></tr>').join('')+'</table></div><p class="lead" style="margin-top:12px">표를 잘 본 뒤, 줄을 이어 짝을 맞춰요. 한자와 뜻, 한자와 소리, 뜻과 소리를 차례로 잇고, 마지막에는 카드를 뒤집어 한자와 뜻·소리의 짝을 찾아요.</p>';
+    h+='<p class="lead">'+KID.call+' 한자에는 뜻(훈)과 소리(음)가 함께 있어요.</p><div class="tip"><b>뜻과 소리</b> <span class="hj" style="font-size:1.4rem">'+c.c+'</span>'+JO(c.s,'은','는')+' “'+hs(c)+'”. 앞의 “'+c.h+'”'+JO(c.h,'이','가')+' 뜻이고, 뒤의 “'+c.s+'”'+JO(c.s,'이','가')+' 소리예요. 낱말을 읽을 때는 소리로 읽어요.</div><div class="tablewrap"><table style="min-width:0"><tr><th>한자</th><th>뜻(훈)</th><th>소리(음)</th></tr>'+u.chars.map(x=>'<tr><td class="hj" style="font-size:1.6rem">'+x.c+'</td><td>'+x.h+'</td><td><b>'+x.s+'</b></td></tr>').join('')+'</table></div><p class="lead" style="margin-top:12px">표를 잘 본 뒤, 줄을 이어 짝을 맞춰요. 한자와 뜻, 한자와 소리, 뜻과 소리를 차례로 잇고, 마지막에는 카드를 뒤집어 한자와 뜻·소리의 짝을 찾아요.</p>';
     go='<button class="btn main" data-go="match:'+i+'">잇기 시작</button>';
   }else if(l===3){
     h+='<p class="lead">'+KID.call+' 한자가 모이면 낱말(한자어)이 돼요. 소리를 차례로 이어서 읽어요.</p><div class="hcards">';
@@ -4065,7 +4065,7 @@ function phIntro(u,l){
   }else if(l===1){
     const w=u.words.find(x=>x.en.length<=4&&x.p)||u.words[0], pr=u.pairs[0];
     if(lv1) h+='<p class="lead">'+KID.call+' 글자로 신나게 놀아 봐요.</p><div class="kidlist"><span>🎈 그림을 보고 첫 글자 풍선 터뜨리기</span><span>🔗 큰 글자와 작은 글자 짝 잇기</span><span>🚂 알파벳 순서대로 기차에 태우기</span></div>';
-    else if(u.lv===2) h+='<p class="lead">'+KID.call+' 글자의 소리를 차례로 이어 말하면 낱말이 돼요.</p><div class="tip"><b>소리 합치기</b> <span class="en" style="font-size:1.3rem;letter-spacing:.25em">'+[...w.en].join('-')+'</span> 를 빠르게 이어 말하면 <b class="en" style="font-size:1.3rem">'+w.en+'</b> '+w.p+sayb(w.en)+'</div><div class="kidlist"><span>🧩 글자를 눌러 소리 합치기</span><span>🔤 첫 글자를 바꿔 새 낱말 만들기</span><span>🅰️ 가운데 소리 고르기</span><span>👫 소리가 닮은 친구 찾기</span></div>';
+    else if(u.lv===2) h+='<p class="lead">'+KID.call+' 글자의 소리를 차례로 이어 말하면 낱말이 돼요.</p><div class="tip"><b>소리 합치기</b> <span class="en" style="font-size:1.3rem;letter-spacing:.25em">'+[...w.en].join('-')+'</span>'+('lmnr'.indexOf(String(w.en).slice(-1).toLowerCase())>=0?'을':'를')+' 빠르게 이어 말하면 <b class="en" style="font-size:1.3rem">'+w.en+'</b> '+w.p+sayb(w.en)+'</div><div class="kidlist"><span>🧩 글자를 눌러 소리 합치기</span><span>🔤 첫 글자를 바꿔 새 낱말 만들기</span><span>🅰️ 가운데 소리 고르기</span><span>👫 소리가 닮은 친구 찾기</span></div>';
     else if(u.lv===3&&pr) h+='<p class="lead">'+KID.call+' 낱말 끝에 e 가 붙으면 앞의 모음이 제 이름 소리로 길게 바뀌어요. e 는 소리가 나지 않아요.</p><div class="tip"><b>마법 e</b> <span class="en" style="font-size:1.4rem">'+pr[0].en+'</span> '+pr[0].p+sayb(pr[0].en)+' 에 e 를 붙이면 <b class="en" style="font-size:1.4rem">'+pr[1].en+'</b> '+pr[1].p+sayb(pr[1].en)+'</div><div class="kidlist"><span>✨ 마법 지팡이로 e 붙이기</span><span>⚖️ 짧은 소리와 긴 소리 가려내기</span><span>🧩 글자를 눌러 소리 합치기</span></div>';
     else if(u.lv===3) h+='<p class="lead">'+KID.call+' ee 와 ea 는 둘 다 길게 “이” 하고 소리 나요.</p><div class="kidlist"><span>🧩 글자를 눌러 소리 합치기</span><span>✏️ ee 와 ea 중에서 고르기</span><span>👫 소리가 닮은 친구 찾기</span></div>';
     else h+='<p class="lead">'+KID.call+' 두 글자가 만나면 새로운 소리 하나가 돼요.</p><div class="tip"><b>두 글자 소리</b> '+u.keys.slice(0,3).map(k=>'<b class="en" style="font-size:1.3rem">'+k[0]+'</b> “'+k[1]+'”').join(', ')+'</div><div class="kidlist"><span>🔎 빈칸에 들어갈 두 글자 소리 고르기</span><span>🚂 소리가 처음에 있는지 끝에 있는지 찾기</span><span>🧩 글자를 눌러 소리 합치기</span></div>';
@@ -14162,7 +14162,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-26 (45)';
+const APPBUILD = '2026-12-26 (47)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -14648,7 +14648,7 @@ stQuiz=function(u,l){
       });
       const list = el.querySelector('.vlist');
       if (list && !el.querySelector('.vtip')) list.insertAdjacentHTML('afterend',
-        '<p class="vtip">▶ 를 눌러 하나씩 들어 보세요. 예문 끝이 <b>“The cat is behind the door.”</b> 예요.<br>또렷하게 들리는 목소리에서 <b>이 목소리로</b> 를 누르면, 공부방의 모든 영어 소리가 그 목소리로 바뀌어요.</p>');
+        '<p class="vtip">▶ 를 눌러 하나씩 들어 보세요. 예문 끝이 <b>“The cat is behind the door.”</b>예요.<br>또렷하게 들리는 목소리에서 <b>이 목소리로</b>를 누르면, 공부방의 모든 영어 소리가 그 목소리로 바뀌어요.</p>');
     } catch (e) {}
   }
   /* 2026-12-15 (6): 목소리마다 '낱말 하나'를 학습 화면과 똑같은 조건으로 들어 봐요.
@@ -14745,7 +14745,7 @@ stQuiz=function(u,l){
         if (tip) tip.insertAdjacentHTML('afterend', '<div class="wpick" style="margin-top:8px"><b style="font-size:.9rem">🔤 낱말로 들어 보기</b>'
           + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'
           + WORDS.map((w, i) => '<button type="button" data-wi="' + i + '" style="flex:1 1 auto;min-width:78px;font:inherit;font-weight:700;padding:9px 6px;border-radius:12px;border:2px solid ' + (i === wi ? '#F3B13B' : '#E3D7C0') + ';background:' + (i === wi ? '#FFF0CC' : '#fff') + '">' + w + '</button>').join('')
-          + '</div><small style="display:block;margin-top:6px;color:#6B6252">고른 낱말을 각 줄의 <b>🔤 낱말</b> 로 들어 봐요. 학습 화면과 똑같이 읽어요.</small></div>');
+          + '</div><small style="display:block;margin-top:6px;color:#6B6252">고른 낱말을 각 줄의 <b>🔤 낱말</b>로 들어 봐요. 학습 화면과 똑같이 읽어요.</small></div>');
         el.querySelectorAll('[data-wi]').forEach(b => b.onclick = ev => {
           ev.preventDefault(); ev.stopPropagation();
           wi = +b.dataset.wi;
