@@ -1755,7 +1755,7 @@ PHORDER.forEach(g=>{ GRADES[g]=PH[g]; PH[g].subj='eng'; PH[g].units.forEach((u,k
   u.xk=(u.x||'').split(',').filter(Boolean);
   /* 도장 글자 여섯 개: 1단계는 큰 글자와 작은 글자, 나머지는 소리 묶음과 짧은 낱말 */
   { const ks=u.keys.map(k=>k[0]); let sl=u.lv===1?ks.map(k=>k.toUpperCase()).concat(ks):ks.slice(0,5).concat(u.words.filter(w=>w.en.length<=4).map(w=>w.en));
-    if(u.lv===1&&sl.length<6) sl=sl.concat(ks.map(k=>k.toUpperCase()+k)); sl=[...new Set(sl)].slice(0,5); while(sl.length<5) sl.push('★'); sl.push('★'); if(u.lv===1){ const all=ks.map(k=>k.toUpperCase()).concat(ks); sl=all.slice(0,6); while(sl.length<6) sl.push(ks[sl.length-4].toUpperCase()+ks[sl.length-4]); } u.seals=sl; }
+    if(u.lv===1&&sl.length<6) sl=sl.concat(ks.map(k=>k.toUpperCase()+k)); sl=[...new Set(sl)]; if(sl.length<5){ u.words.map(w=>w.en).sort((a,b)=>a.length-b.length).forEach(w=>{ if(sl.length<5&&sl.indexOf(w)<0&&w.length<=6) sl.push(w); }); } sl=sl.slice(0,5); while(sl.length<5) sl.push('★'); sl.push('★'); if(u.lv===1){ const all=ks.map(k=>k.toUpperCase()).concat(ks); sl=all.slice(0,6); while(sl.length<6) sl.push(ks[sl.length-4].toUpperCase()+ks[sl.length-4]); } u.seals=sl; }
   u.chars=[];
   u.pairs=(u.m||'').split('|').filter(Boolean).map(x=>x.split('>').map(y=>{const a=y.split(','); return {en:a[0],ko:a[1],p:a[2]};})); }); });
 GORDER.forEach(g=>{ GRADES[g].subj='hanja'; });
@@ -2476,7 +2476,7 @@ STB.forEach((V,vi)=>{ const g=401+vi; STORDER.push(g);
     const id='st'+(vi+1)+'-'+(k+1), words=S.w.split('|').map(x=>{ const a=x.split('='); return {en:a[0],ko:a[1],p:a[2]||'',nopic:a[2]?0:1}; });
     const pages=S.p.map((p,j)=>({p:p[0],en:p[1],ko:p[2],si:id,j}));
     const qs=S.q.map(q=>({q:q[0],a:q[1],b:q[2],c:q[3],cv:S.cv,st:S.t}));
-    let sl=[...new Set(words.filter(w=>w.en.length<=5).map(w=>w.en))].slice(0,5); while(sl.length<5) sl.push('★'); sl.push('★');
+    let sl=[...new Set(words.filter(w=>w.en.length<=5).map(w=>w.en))]; if(sl.length<5){ words.map(w=>w.en).sort((a,b)=>a.length-b.length).forEach(w=>{ if(sl.length<5&&sl.indexOf(w)<0&&w.length<=6) sl.push(w); }); } sl=sl.slice(0,5); while(sl.length<5) sl.push('★'); sl.push('★');
     return {id,kind:'st',g,sem:2,num:k+1,t:S.t,kt:S.kt,cv:S.cv,title:S.t,ko:S.kt+' · '+pages.length+'쪽 그림책',words,pages,qs,chars:[],seals:sl,games:['mem','maze','ox'],
       fact:()=>{ const w=RP(words); return RP([{q:w.p,a:w.en},{q:w.ko,a:w.en}]); }}; })}; });
 SUBJ.story={name:'영어 동화',sub:'그림책 읽어 주기와 이야기 퀴즈',mark:'동화',order:STORDER,color:'#2C6E8C'};
@@ -14151,7 +14151,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-26 (43)';
+const APPBUILD = '2026-12-26 (44)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
