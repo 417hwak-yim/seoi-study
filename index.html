@@ -1374,7 +1374,7 @@ button.key small{display:none} button.key[data-low]{min-width:64px; min-height:5
 .rdord p,.rdkid p{margin:0; padding:9px 12px; border-radius:12px; background:var(--card); border:1.5px solid var(--line); font-size:1.08rem; line-height:1.6; word-break:keep-all; display:flex; gap:10px; align-items:baseline}
 .rdord b,.rdkid b{flex:none; min-width:1.6em; text-align:center; font-family:Jua,sans-serif; font-weight:400; color:#fff; background:var(--u); border-radius:8px; padding:0 6px}
 .rdkid b{background:#E0457B}
-.rdvoc{display:inline-block; font-size:.85rem; font-weight:700; color:#0E9F8E; background:#E2F6F3; border-radius:999px; padding:2px 12px; margin-bottom:4px}
+.rdvoc{display:inline-block; font-size:.85rem; font-weight:700; color:#0B7466; background:#E2F6F3; border-radius:999px; padding:2px 12px; margin-bottom:4px}
 .rdtext{background:#FFFDF6; border:1.5px solid #E6D8B8; border-radius:16px; padding:14px 16px; margin:12px 0; color:#3a2c1c}
 .rdtext header{display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap}
 .rdtext header b{font-size:1.15rem}
@@ -2583,7 +2583,7 @@ REVGROUP[1001]=[]; REVGROUP[1002]=[];
    ['circ','..[정답|오답]..'] 글에 알맞은 말 고르기 · ['sent',문장] 낱말을 차례대로 눌러 문장 만들기 · ['main'..] 중심 내용 · ['why'..] 까닭·마음
    ['kid',바른 말,틀린 말,틀린 말] 바르게 말한 친구 찾기 · ['voc',물음,정답,오답..] 낱말·표현(포함하는 말, 반대말, 흉내 내는 말, 서술어, 높임말, ~ㄹ 수 있다) */
 const RDG=[
-['기본 단계','서너 문단 이야기·설명글 · 여러 가지 문제와 낱말·표현 공부','#0E9F8E',[
+['기본 단계','서너 문단 이야기·설명글 · 여러 가지 문제와 낱말·표현 공부','#0B7466',[
  {t:'토끼네 김장 날',g:'이야기',i:'🥬',p:['찬 바람이 부는 날, 토끼네 집은 아침부터 바빴어요. 오늘은 겨울 동안 먹을 김치를 담그는 김장 날이었거든요. 엄마 토끼는 소금에 절인 배추를 커다란 그릇에 차곡차곡 쌓았어요.','“나도 돕고 싶어요!” 막내 토끼 깡총이가 말했어요. 엄마는 깡총이에게 무를 씻어 달라고 했어요. 깡총이는 차가운 물에 손이 시렸지만 무를 깨끗이 씻었어요.','그때 이웃집 다람쥐 아주머니와 거북 할아버지가 찾아왔어요. 거북 할아버지가 허허 웃으며 말했어요. “혼자 하면 힘들지만 여럿이 하면 금방 끝나지요.” 모두 둘러앉아 배추 사이사이에 빨간 양념을 넣었어요.','일을 마친 엄마 토끼는 김치를 이웃들에게 나누어 드렸어요. 깡총이는 김치 통을 들고 가는 이웃들을 보며 마음이 뿌듯했어요.'],
   w:'절이다;소금을 뿌려 간이 배게 하다;절인|시리다;몸이 차가워서 아프게 느껴지다;시렸지만|둘러앉다;여럿이 둥글게 앉다;둘러앉아|뿌듯하다;기쁨이나 보람이 마음에 가득하다;뿌듯했어요',
   q:[['f','깡총이가 맡은 일은 무엇이었나요?','무 씻기','배추 절이기','양념 넣기'],['f','토끼네 집이 아침부터 바빴던 까닭은 무엇인가요?','김장 날이라서','이사하는 날이라서','깡총이 생일이라서'],['f','토끼네 집에 찾아온 이웃은 누구인가요?','다람쥐 아주머니와 거북 할아버지','다람쥐 아주머니와 곰 아저씨','거북 할아버지와 여우 아저씨'],
@@ -2772,7 +2772,7 @@ RDG.forEach((V,vi)=>{ const g=601+vi; RDORDER.push(g);
     return {id,kind:'rd',g,sem:2,num:k+1,title:S.t,ko:S.g+' · '+sents.length+'문장',kshow:'',ic:S.i,genre:S.g,paras:S.p,sents,words,qs,chars:[],games:['speed','mem','ox'],seals:sl,facts,fact:()=>RP(facts),
       memf:()=>shuffle(words.map(w=>({q:w.w,a:w.d}))),
       speedQ:n=>{ const F=qs.filter(q=>q.ty==='f'||q.ty==='main'||q.ty==='why'); return Array.from({length:n},()=>{ const q=RP(F); return {lab:'글에서 알맞은 답은?',p:q.a[0],a:q.a[1],ch:shuffle(q.a.slice(1,4))}; }); }}; })}; });
-SUBJ.rd={name:'국어독해',sub:'긴 글 읽고 여러 가지 문제와 낱말·표현 공부 · 기본~도전 단계',mark:'읽기',order:RDORDER,color:'#0E9F8E'};
+SUBJ.rd={name:'국어독해',sub:'긴 글 읽고 여러 가지 문제와 낱말·표현 공부 · 기본~도전 단계',mark:'읽기',order:RDORDER,color:'#0B7466'};
 RDORDER.forEach(g=>ALLG.push(g));
 REVGROUP[601]=[2,2,2]; REVGROUP[602]=[2,2,2,2];
 REV_LESSONS.rd=[['낱말 평가','글에 나온 낱말을 확인해요'],['내용 평가','글의 내용을 확인해요']];
@@ -2850,7 +2850,7 @@ REVGROUP[701]=[2,2,2]; REVGROUP[702]=[2,2,2];
    슬기로운 생활과 똑같은 순서(글 읽기 → 낱말 알기 → 내용 확인 → 생각하며 읽기 → 놀이 한마당)로 배워요.
    글과 문제는 이 공부방을 위해 새로 썼어요. */
 const SCHG=[
-['학교 가는 날','학교 가는 길, 가방 싸기, 신발장, 내 자리, 알림장, 시간표','#E07B39',[
+['학교 가는 날','학교 가는 길, 가방 싸기, 신발장, 내 자리, 알림장, 시간표','#A45114',[
  {t:'학교 가는 길',g:'설명글',i:'🚸',p:['학교에 갈 때는 늘 다니던 길로 가요. 날마다 같은 길로 다니면 길을 잃지 않아요.','길을 건널 때는 횡단보도에서 초록불을 기다려요. 초록불이 켜져도 바로 뛰지 않아요. 왼쪽과 오른쪽을 보고 차가 멈추었는지 살핀 뒤에 손을 들고 건너요.','모르는 사람이 따라오거나 같이 가자고 하면 따라가지 않아요. 큰 소리로 싫어요 하고 말하고 어른이 있는 곳으로 가요.'],
   w:'횡단보도;사람이 길을 건너도록 줄을 그어 놓은 곳;횡단보도에서|살피다;두루두루 자세히 보다;살핀|따라가다;남의 뒤를 좇아 가다;따라가지',
   q:[['f','길을 건널 때는 어디로 건너나요?','횡단보도','차도 가운데','주차장'],['f','초록불이 켜지면 가장 먼저 무엇을 하나요?','왼쪽과 오른쪽을 살펴요','눈을 감고 뛰어요','뒤로 걸어요'],['f','모르는 사람이 따라오면 어떻게 하나요?','어른이 있는 곳으로 가요','조용히 따라가요','숨어서 기다려요'],['ox','날마다 다른 길로 가는 것이 좋아요.','X'],['ox','길을 건널 때 손을 들면 운전하는 사람이 나를 잘 볼 수 있어요.','O'],['seq','초록불을 기다려요.','손을 들고 건너요.'],['main','이 글은 무엇을 알려 주나요?','학교에 안전하게 가는 방법','신호등을 만드는 방법','자동차의 이름'],['why','초록불이 켜져도 바로 뛰지 않는 까닭은 무엇일까요?','아직 멈추지 않은 차가 있을 수 있어서','뛰면 다리가 아파서','초록불이 금방 꺼져서']]},
@@ -2901,7 +2901,7 @@ SCHG.forEach((V,vi)=>{ const g=1101+vi; SCHORDER.push(g);
     return {id,kind:'rd',g,sem:2,num:k+1,title:S.t,ko:S.g+' · '+sents.length+'문장',kshow:'',ic:S.i,genre:S.g,paras:S.p,sents,words,qs,chars:[],games:['speed','mem','ox'],seals:sl,facts,fact:()=>RP(facts),
       memf:()=>shuffle(words.map(w=>({q:w.w,a:w.d}))),
       speedQ:n=>{ const F=qs.filter(q=>q.ty==='f'||q.ty==='main'||q.ty==='why'); return Array.from({length:n},()=>{ const q=RP(F); return {lab:'글에서 알맞은 답은?',p:q.a[0],a:q.a[1],ch:shuffle(q.a.slice(1,4))}; }); }}; })}; });
-SUBJ.sch={name:'학교 놀이',sub:'초등학교에서 혼자 해내는 법을 그림과 짧은 글로 익혀요',mark:'학교',order:SCHORDER,color:'#E07B39'};
+SUBJ.sch={name:'학교 놀이',sub:'초등학교에서 혼자 해내는 법을 그림과 짧은 글로 익혀요',mark:'학교',order:SCHORDER,color:'#A45114'};
 SCHORDER.forEach(g=>ALLG.push(g));
 REVGROUP[1101]=[2,2,2]; REVGROUP[1102]=[2,2,2];
 
@@ -3027,7 +3027,7 @@ const MUORDER=[], ARORDER=[];
       memf:()=>shuffle(words.map(w=>({q:w.w,a:w.d}))),
       speedQ:n=>{ const F=qs.filter(q=>q.ty==='f'||q.ty==='main'||q.ty==='why'); return Array.from({length:n},()=>{ const q=RP(F); return {lab:'글에서 알맞은 답은?',p:q.a[0],a:q.a[1],ch:shuffle(q.a.slice(1,4))}; }); }}; })}; }));
 SUBJ.mu={name:'음악',sub:'피아노 건반, 도 자리, 손가락 번호, 악보와 박자',mark:"\u003csvg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.14em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"\u003e\u003cpath d=\"M9 18V6.2l10-2v11.6\"/\u003e\u003ccircle cx=\"6.4\" cy=\"18\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"16.4\" cy=\"15.8\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003e",order:MUORDER,color:'#8E5BB5'};
-SUBJ.ar={name:'미술',sub:'색 섞기, 따뜻한 색, 선과 모양, 명화',mark:"\u003csvg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.14em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" aria-hidden=\"true\"\u003e\u003cpath d=\"M12 3.2c-5 0-8.8 3.5-8.8 8 0 4.2 3.2 6.6 6 6.6 1.5 0 2.2-.8 2.2-1.7 0-.6-.3-1-.3-1.6 0-.8.6-1.4 1.5-1.4h1.8c3 0 5.4-2 5.4-4.8 0-3-3-5.1-7.8-5.1Z\"/\u003e\u003ccircle cx=\"7.6\" cy=\"10.4\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"11.4\" cy=\"7.6\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"15.6\" cy=\"9\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003e",order:ARORDER,color:'#E0723C'};
+SUBJ.ar={name:'미술',sub:'색 섞기, 따뜻한 색, 선과 모양, 명화',mark:"\u003csvg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.14em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" aria-hidden=\"true\"\u003e\u003cpath d=\"M12 3.2c-5 0-8.8 3.5-8.8 8 0 4.2 3.2 6.6 6 6.6 1.5 0 2.2-.8 2.2-1.7 0-.6-.3-1-.3-1.6 0-.8.6-1.4 1.5-1.4h1.8c3 0 5.4-2 5.4-4.8 0-3-3-5.1-7.8-5.1Z\"/\u003e\u003ccircle cx=\"7.6\" cy=\"10.4\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"11.4\" cy=\"7.6\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"15.6\" cy=\"9\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003e",order:ARORDER,color:'#AB5020'};
 MUORDER.concat(ARORDER).forEach(g=>{ ALLG.push(g); REVGROUP[g]=[2,2,2]; });
 REVGROUP[207]=[2]; REVGROUP[208]=[3]; REVGROUP[209]=[2];   // 수학 확장 단원 (2026-10-27)
 /* ===== 음악·미술 데이터 끝 ===== */
@@ -11103,7 +11103,7 @@ details .row > .btn,details .row > label.btn{white-space:normal!important;word-b
 <script>
 (function () {
   if (typeof route !== 'function' || typeof show !== 'function') return;
-  const COLOR = '#D9682A';
+  const COLOR = '#A54F18';
   const FIN = { 'ㄱ': 1, 'ㄴ': 4, 'ㄷ': 7, 'ㄹ': 8, 'ㅁ': 16, 'ㅂ': 17, 'ㅅ': 19, 'ㅇ': 21, 'ㅈ': 22, 'ㅊ': 23, 'ㅌ': 25 };
   const REP = { 'ㅅ': 'ㄷ', 'ㅈ': 'ㄷ', 'ㅊ': 'ㄷ', 'ㅌ': 'ㄷ' };   /* 받침 자리에서는 ㄷ 소리가 나요 */
   const SEVEN = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅇ'];
@@ -14162,7 +14162,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-29 (51)';
+const APPBUILD = '2026-12-29 (52)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
