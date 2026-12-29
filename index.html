@@ -14162,7 +14162,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-29 (54)';
+const APPBUILD = '2026-12-29 (55)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -14869,7 +14869,24 @@ stQuiz=function(u,l){
       if(v&&seq&&seq.length&&tk>=PACEFROM&&typeof STATE==='object'&&STATE){
         var i0=seq.findIndex(function(c){ return c.u.id===v[0]&&String(c.l)===String(v[1]); });
         if(i0>=0){
-          var i=i0+PCWD(PCDAY(PCFIX.d),PCNOW()); if(i>=seq.length) i=seq.length-1; if(i<0) i=0;
+          /* PCDONE 2026-12-29: 오늘까지는 지금 자리를 그대로 두고,
+             내일부터는 끝낸 만큼만 나가요. 뒤로 끌려가지 않아요. */
+          var PCDON=true; try{ PCDON=!/pcd=0/.test(location.search); }catch(e){}
+          var i;
+          if(!PCDON){ i=i0+PCWD(PCDAY(PCFIX.d),PCNOW()); }
+          else {
+            STATE.pcd=STATE.pcd||{};
+            var B=STATE.pcd[k];
+            if(!B){ var bi=i0+PCWD(PCDAY(PCFIX.d),PCNOW()); if(bi>=seq.length) bi=seq.length-1; if(bi<0) bi=0;
+                    B=STATE.pcd[k]={d:dkey(new Date()),i:bi}; try{ saveLocal(); }catch(e){} }
+            var cap=PCWD(PCDAY(B.d),PCNOW()), mv=0, gd=0; i=B.i;
+            while(mv<cap&&gd++<600&&i<seq.length){
+              var c0=seq[i]; if(!prog[c0.u.id+'-'+c0.l]) break;   /* 아직 안 한 칸에서 멈춰요 */
+              i++; mv++;
+            }
+          }
+          if(i>=seq.length) i=seq.length-1; if(i<0) i=0;
+
           STATE.pace=STATE.pace||{}; var P=STATE.pace[k];
           if(!P||P.d!==tk||P.i!==i){ STATE.pace[k]={d:tk,i:i}; try{ saveLocal(); }catch(e){} }
         }
@@ -16106,6 +16123,55 @@ stQuiz=function(u,l){
 })();
 </script>
 <!-- ===== MISSBASE 끝 ===== -->
+<!-- ===== PCDONE 2026-12-29 시작: 진도 바늘은 「끝낸 만큼」만 나가요 ===== -->
+<script>
+/* ===== 진도 바늘 바꾸기 (2026-12-29) =====
+   전에는 날짜가 하루 지나면 바늘이 한 칸 앞으로 갔어요.
+   서이가 그 칸을 못 끝냈어도 그냥 지나가서 「밀린 단계」가 자꾸 쌓였습니다.
+
+   이제는 끝낸 칸만 지나갑니다. 아직 안 한 칸에서는 바늘이 멈춰 기다리고,
+   다음 날에도 같은 단계가 나와요. 그래서 밀리는 일이 없어요.
+   하루에 나아갈 수 있는 칸 수는 전과 같아요.
+
+   지나간 날 수만큼이 '최대'이고, 그 안에서 실제로 끝낸 칸까지만 갑니다.
+   예전에 건너뛴 칸으로 되돌아가지는 않아요 (바늘은 뒤로 안 갑니다).
+   끄기: ?pcd=0  */
+(function () {
+  if (window.__pcdone) return;
+  try {
+    if (typeof PCPICK !== 'function') return;
+    if (/pcd=0/.test(location.search)) return;
+  } catch (e) { return; }
+
+  var _pp = PCPICK;
+  PCPICK = function (k, seq) {
+    try {
+      var P = (typeof STATE !== 'undefined' && STATE.pace) ? STATE.pace[k] : null;
+      if (P && seq && seq.length) {
+        var tk = dkey(new Date());
+        if (P.d !== tk) {
+          var cap = PCWD(PCDAY(P.d), PCNOW());       /* 지나간 공부날 만큼이 최대예요 */
+          var x = P.i, moved = 0, guard = 0;
+          while (moved < cap && guard++ < 500) {
+            if (x >= seq.length) break;
+            var c = seq[x];
+            if (!prog[c.u.id + '-' + c.l]) break;    /* 아직 안 한 칸이면 여기서 멈춰요 */
+            x++; moved++;
+          }
+          if (x >= seq.length) x = seq.length - 1;
+          if (x < 0) x = 0;
+          STATE.pace[k] = { d: tk, i: x };
+          try { saveLocal(); } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    return _pp.apply(this, arguments);
+  };
+  window.__pcdone = 1;
+})();
+</script>
+<!-- ===== PCDONE 끝 ===== -->
+
 <!-- ===== ALERTBOX 2026-12-25 시작: 처음 화면 띠를 하나로 모아요 ===== -->
 <script>
 /* ===== 오늘의 알림 (2026-12-25) =====
