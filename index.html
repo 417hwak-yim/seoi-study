@@ -4178,7 +4178,7 @@ function phTrace(u){
     ctx.lineWidth=16; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=V('--ink','#2B2520');
     const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*900,y:(e.clientY-r.top)/r.height*420}; };
     cv.addEventListener('pointerdown',e=>{ e.preventDefault(); on=true; last=pt(e); try{cv.setPointerCapture(e.pointerId)}catch(_){} });
-    cv.addEventListener('pointermove',e=>{ if(!on) return; const p=pt(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); len+=Math.hypot(p.x-last.x,p.y-last.y); last=p; mk(p); if(len>140*Math.min(3,it.t.length)&&cov.every(Boolean)) n.disabled=false; });
+    cv.addEventListener('pointermove',e=>{ if(!on) return; const p=pt(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); len+=Math.hypot(p.x-last.x,p.y-last.y); last=p; mk(p); if(len>140*Math.min(3,it.t.length)&&(cov.filter(Boolean).length>=Math.ceil(cov.length*.6)||len>350*Math.min(3,it.t.length))) n.disabled=false; });
     const up=()=>{on=false}; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
     document.getElementById('wclear').onclick=()=>{ ctx.clearRect(0,0,900,420); len=0; cov=[...it.t].map(c=>c===' '); n.disabled=true; };
     n.onclick=()=>{ i++; i<list.length?step():resultScreen(u,2,3,(lv1&&u.kind!=='ko'?'글자 ':'낱말 ')+list.length+'개를 따라 썼어요.','trace:'+ui); };
@@ -14162,7 +14162,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-26 (48)';
+const APPBUILD = '2026-12-29 (49)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
