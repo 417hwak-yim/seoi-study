@@ -6894,7 +6894,8 @@ const WHYCFG={big:true,after:'today',sk:'seoi-hanja-view'};
   const picOf=(N,i)=>{ let f=(WHYPIC[N.id]||[])[i]; if(!f) return null; let fit=false; if(f[0]==='#'){ f=f.slice(1); fit=true; }
     if(f==='COVER') return WHYIMG[N.id]?{src:WHYIMG[N.id],cover:true}:null; return {src:PICU(f,640),f,fit}; };
   function ill(N,i,sc,cp){ const P=picOf(N,i);
-    if(!P) return '<div class="wil"><div class="sc">'+sc+'</div><span class="cp">'+E(cp)+'</span></div>';
+    /* 2026-12-29: 그림이 없는 쪽에 undefined 가 보이던 것 */
+    if(!P) return (sc?'<div class="wil"><div class="sc">'+sc+'</div><span class="cp">'+E(cp)+'</span></div>':'');
     return '<figure class="wil wph'+(P.fit?' fit':'')+'"><div class="wphbox"><img src="'+P.src+'" alt="'+E(cp)+'" onerror="this.closest(\'.wph\').classList.add(\'off\')"><div class="sc">'+sc+'</div></div>'
       +'<figcaption><span class="cp">'+E(cp)+'</span>'+(P.cover?'':'<a class="wphcr" href="'+PICP(P.f)+'" target="_blank" rel="noopener">사진: 위키미디어 공용</a>')+'</figcaption></figure>'; }
   const preload=N=>{ try{ for(let i=0;i<4;i++){ const P=picOf(N,i); if(P&&!P.cover){ const im=new Image(); im.src=P.src; } } }catch(e){} };
@@ -14162,7 +14163,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-29 (58)';
+const APPBUILD = '2026-12-29 (59)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
