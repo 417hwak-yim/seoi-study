@@ -2850,7 +2850,7 @@ REVGROUP[701]=[2,2,2]; REVGROUP[702]=[2,2,2];
    슬기로운 생활과 똑같은 순서(글 읽기 → 낱말 알기 → 내용 확인 → 생각하며 읽기 → 놀이 한마당)로 배워요.
    글과 문제는 이 공부방을 위해 새로 썼어요. */
 const SCHG=[
-['학교 가는 날','학교 가는 길, 가방 싸기, 신발장, 내 자리, 알림장, 시간표','#A45114',[
+['학교 가는 날','학교 가는 길, 가방 싸기, 신발장, 내 자리, 알림장, 시간표','#846510',[
  {t:'학교 가는 길',g:'설명글',i:'🚸',p:['학교에 갈 때는 늘 다니던 길로 가요. 날마다 같은 길로 다니면 길을 잃지 않아요.','길을 건널 때는 횡단보도에서 초록불을 기다려요. 초록불이 켜져도 바로 뛰지 않아요. 왼쪽과 오른쪽을 보고 차가 멈추었는지 살핀 뒤에 손을 들고 건너요.','모르는 사람이 따라오거나 같이 가자고 하면 따라가지 않아요. 큰 소리로 싫어요 하고 말하고 어른이 있는 곳으로 가요.'],
   w:'횡단보도;사람이 길을 건너도록 줄을 그어 놓은 곳;횡단보도에서|살피다;두루두루 자세히 보다;살핀|따라가다;남의 뒤를 좇아 가다;따라가지',
   q:[['f','길을 건널 때는 어디로 건너나요?','횡단보도','차도 가운데','주차장'],['f','초록불이 켜지면 가장 먼저 무엇을 하나요?','왼쪽과 오른쪽을 살펴요','눈을 감고 뛰어요','뒤로 걸어요'],['f','모르는 사람이 따라오면 어떻게 하나요?','어른이 있는 곳으로 가요','조용히 따라가요','숨어서 기다려요'],['ox','날마다 다른 길로 가는 것이 좋아요.','X'],['ox','길을 건널 때 손을 들면 운전하는 사람이 나를 잘 볼 수 있어요.','O'],['seq','초록불을 기다려요.','손을 들고 건너요.'],['main','이 글은 무엇을 알려 주나요?','학교에 안전하게 가는 방법','신호등을 만드는 방법','자동차의 이름'],['why','초록불이 켜져도 바로 뛰지 않는 까닭은 무엇일까요?','아직 멈추지 않은 차가 있을 수 있어서','뛰면 다리가 아파서','초록불이 금방 꺼져서']]},
@@ -2901,7 +2901,7 @@ SCHG.forEach((V,vi)=>{ const g=1101+vi; SCHORDER.push(g);
     return {id,kind:'rd',g,sem:2,num:k+1,title:S.t,ko:S.g+' · '+sents.length+'문장',kshow:'',ic:S.i,genre:S.g,paras:S.p,sents,words,qs,chars:[],games:['speed','mem','ox'],seals:sl,facts,fact:()=>RP(facts),
       memf:()=>shuffle(words.map(w=>({q:w.w,a:w.d}))),
       speedQ:n=>{ const F=qs.filter(q=>q.ty==='f'||q.ty==='main'||q.ty==='why'); return Array.from({length:n},()=>{ const q=RP(F); return {lab:'글에서 알맞은 답은?',p:q.a[0],a:q.a[1],ch:shuffle(q.a.slice(1,4))}; }); }}; })}; });
-SUBJ.sch={name:'학교 놀이',sub:'초등학교에서 혼자 해내는 법을 그림과 짧은 글로 익혀요',mark:'학교',order:SCHORDER,color:'#A45114'};
+SUBJ.sch={name:'학교 놀이',sub:'초등학교에서 혼자 해내는 법을 그림과 짧은 글로 익혀요',mark:'학교',order:SCHORDER,color:'#846510'};
 SCHORDER.forEach(g=>ALLG.push(g));
 REVGROUP[1101]=[2,2,2]; REVGROUP[1102]=[2,2,2];
 
@@ -3027,7 +3027,7 @@ const MUORDER=[], ARORDER=[];
       memf:()=>shuffle(words.map(w=>({q:w.w,a:w.d}))),
       speedQ:n=>{ const F=qs.filter(q=>q.ty==='f'||q.ty==='main'||q.ty==='why'); return Array.from({length:n},()=>{ const q=RP(F); return {lab:'글에서 알맞은 답은?',p:q.a[0],a:q.a[1],ch:shuffle(q.a.slice(1,4))}; }); }}; })}; }));
 SUBJ.mu={name:'음악',sub:'피아노 건반, 도 자리, 손가락 번호, 악보와 박자',mark:"\u003csvg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.14em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"\u003e\u003cpath d=\"M9 18V6.2l10-2v11.6\"/\u003e\u003ccircle cx=\"6.4\" cy=\"18\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"16.4\" cy=\"15.8\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003e",order:MUORDER,color:'#8E5BB5'};
-SUBJ.ar={name:'미술',sub:'색 섞기, 따뜻한 색, 선과 모양, 명화',mark:"\u003csvg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.14em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" aria-hidden=\"true\"\u003e\u003cpath d=\"M12 3.2c-5 0-8.8 3.5-8.8 8 0 4.2 3.2 6.6 6 6.6 1.5 0 2.2-.8 2.2-1.7 0-.6-.3-1-.3-1.6 0-.8.6-1.4 1.5-1.4h1.8c3 0 5.4-2 5.4-4.8 0-3-3-5.1-7.8-5.1Z\"/\u003e\u003ccircle cx=\"7.6\" cy=\"10.4\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"11.4\" cy=\"7.6\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"15.6\" cy=\"9\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003e",order:ARORDER,color:'#AB5020'};
+SUBJ.ar={name:'미술',sub:'색 섞기, 따뜻한 색, 선과 모양, 명화',mark:"\u003csvg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.14em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" aria-hidden=\"true\"\u003e\u003cpath d=\"M12 3.2c-5 0-8.8 3.5-8.8 8 0 4.2 3.2 6.6 6 6.6 1.5 0 2.2-.8 2.2-1.7 0-.6-.3-1-.3-1.6 0-.8.6-1.4 1.5-1.4h1.8c3 0 5.4-2 5.4-4.8 0-3-3-5.1-7.8-5.1Z\"/\u003e\u003ccircle cx=\"7.6\" cy=\"10.4\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"11.4\" cy=\"7.6\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"15.6\" cy=\"9\" r=\"1.25\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003e",order:ARORDER,color:'#B02E63'};
 MUORDER.concat(ARORDER).forEach(g=>{ ALLG.push(g); REVGROUP[g]=[2,2,2]; });
 REVGROUP[207]=[2]; REVGROUP[208]=[3]; REVGROUP[209]=[2];   // 수학 확장 단원 (2026-10-27)
 /* ===== 음악·미술 데이터 끝 ===== */
@@ -14162,7 +14162,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-29 (52)';
+const APPBUILD = '2026-12-29 (53)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
