@@ -14329,7 +14329,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-30 (62)';
+const APPBUILD = '2026-12-30 (63)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -15046,10 +15046,14 @@ stQuiz=function(u,l){
             var B=STATE.pcd[k];
             if(!B){ var bi=i0+PCWD(PCDAY(PCFIX.d),PCNOW()); if(bi>=seq.length) bi=seq.length-1; if(bi<0) bi=0;
                     B=STATE.pcd[k]={d:dkey(new Date()),i:bi}; try{ saveLocal(); }catch(e){} }
-            var cap=PCWD(PCDAY(B.d),PCNOW()), mv=0, gd=0; i=B.i;
-            while(mv<cap&&gd++<600&&i<seq.length){
+            /* PCSKIP 2026-12-30: 이미 끝낸 칸은 하루 한 칸 제한 없이 한 번에 건너뛰어요.
+               전에는 하루 한 칸씩만 넘어가서, 앞질러 해 둔 칸이 열다섯이면 열닷새 동안
+               매일 이미 끝낸 차시가 또 올라와 「완료」로만 보였어요.
+               건너뛰는 칸은 전부 실제로 끝낸 칸이라, 안 한 공부가 넘어갈 일은 없어요. */
+            var gd=0; i=B.i;
+            while(gd++<4000&&i<seq.length){
               var c0=seq[i]; if(!prog[c0.u.id+'-'+c0.l]) break;   /* 아직 안 한 칸에서 멈춰요 */
-              i++; mv++;
+              i++;
             }
           }
           if(i>=seq.length) i=seq.length-1; if(i<0) i=0;
@@ -16316,14 +16320,17 @@ stQuiz=function(u,l){
       var P = (typeof STATE !== 'undefined' && STATE.pace) ? STATE.pace[k] : null;
       if (P && seq && seq.length) {
         var tk = dkey(new Date());
-        if (P.d !== tk) {
-          var cap = PCWD(PCDAY(P.d), PCNOW());       /* 지나간 공부날 만큼이 최대예요 */
-          var x = P.i, moved = 0, guard = 0;
-          while (moved < cap && guard++ < 500) {
+        if (true) {   /* PCSKIP 2026-12-30: 오늘 이미 한 번 맞췄더라도, 끝낸 칸에 서 있으면 바로 넘어가요 */
+          /* PCSKIP 2026-12-30: 이미 끝낸 칸은 하루 한 칸 제한 없이 한 번에 건너뛰어요.
+             전에는 하루에 한 칸만 넘어가서, 앞질러 해 둔 칸이 열다섯이면 열닷새 동안
+             매일 이미 끝낸 차시가 또 올라와 「완료」로만 보였어요.
+             건너뛰는 칸은 전부 실제로 끝낸 칸이라, 안 한 공부가 넘어갈 일은 없어요. */
+          var x = P.i, guard = 0;
+          while (guard++ < 4000) {
             if (x >= seq.length) break;
             var c = seq[x];
             if (!prog[c.u.id + '-' + c.l]) break;    /* 아직 안 한 칸이면 여기서 멈춰요 */
-            x++; moved++;
+            x++;
           }
           if (x >= seq.length) x = seq.length - 1;
           if (x < 0) x = 0;
