@@ -14355,7 +14355,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-30 (64)';
+const APPBUILD = '2026-12-30 (65)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -17003,6 +17003,22 @@ try{
 })();
 </script>
 <!-- ===== DOACT 끝 ===== -->
+<!-- ===== RDSLIM 2026-12-30 시작: 읽을거리를 한 줄 띠로 ===== -->
+<style>
+/* 처음 화면이 길어서 읽을거리 칸을 한 줄로 줄였어요.
+   자리는 그대로 두고 높이만 절반으로요.
+   머리글(🦉 오늘의 왜? · 자연)과 설명(그림책처럼 넘겨 읽고 퀴즈 1개)은 숨겨요.
+   제목과 그림은 그대로라 무엇인지 알 수 있어요.
+   끄기: 이 <style> 한 덩이만 지우면 돼요 */
+.hgrp.read .whybanner{ padding:8px 10px; align-items:center; gap:9px; }
+.hgrp.read .whybanner .whybk{ display:none; }
+.hgrp.read .whybanner .whybs{ display:none; }
+.hgrp.read .whybanner .whythumb{ font-size:1.45rem; width:40px; height:40px; min-width:40px; flex:0 0 40px;
+  display:flex; align-items:center; justify-content:center; }
+.hgrp.read .whybanner .whybt{ gap:0; flex:1 1 auto; min-width:0; text-align:left; }
+.hgrp.read .whybanner .whybt b{ font-size:1rem; line-height:1.35; }
+</style>
+<!-- ===== RDSLIM 끝 ===== -->
 </body>
 
 
