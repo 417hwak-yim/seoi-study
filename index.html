@@ -9871,7 +9871,21 @@ window.__FEBBG='<defs> <linearGradient id="feb_bmat" x1="0" y1="0" x2="0" y2="1"
     + '@keyframes tbfly{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}15%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(25deg)}}'
     + '.trbat.pop>svg,.trbat.pop .tbemo{animation:tbpop .42s ease-out forwards}@keyframes tbpop{40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1.1)}}'
     + '@media (prefers-reduced-motion:reduce){.trbat *{animation:none!important}.tbp{display:none}}';
-  { const _st = start; start = function () { try { SND.stop(); } catch (e) {} const r = _st.apply(this, arguments); try { if (!CURSUBJ) { moodIcon(); setTimeout(() => { try { if (!CURSUBJ && $app.querySelector('.todaybox')) homeCheck(); } catch (e) {} }, 0); } } catch (e) {} return r; }; }
+  /* BOOTWAIT 2026-12-31: 처음 열 때는 「오늘의 학습」 목록이 여러 번에 걸쳐 그려져요.
+     시계 보기·마무리 복습·문장제 한 문제·영어 동화 같은 칸은 뒤늦게 붙어요.
+     예전에는 목록이 다 그려지기도 전에 「오늘 다 했는지」를 판정했어요.
+     그래서 아직 안 한 칸이 남아 있는데도 그날을 '다 한 날'로 적고, 보물을 주고 게임을 열었어요.
+     한 번 그렇게 적히면 셈이 늘 꽉 찬 것으로 덮여서(11 / 11), 남은 칸에는 완료 ✔ 가 영영 안 붙었어요.
+     그래서 이제는 페이지를 끝까지 다 읽은 뒤에 한 번 쉬었다가 판정해요.
+     (앱을 열어 둔 채로 공부하는 동안은 예전 그대로 바로 판정해요) */
+  { const _st = start; let waiting = 0;
+    const HC = () => { try { if (!CURSUBJ && $app.querySelector('.todaybox')) homeCheck(); } catch (e) {} };
+    const later = () => {
+      if (document.readyState === 'complete') { setTimeout(HC, 0); return; }
+      if (waiting) return; waiting = 1;
+      window.addEventListener('load', () => { waiting = 0; setTimeout(HC, 300); }, { once: true }); };
+    start = function () { try { SND.stop(); } catch (e) {} const r = _st.apply(this, arguments); try { if (!CURSUBJ) { moodIcon(); later(); } } catch (e) {} return r; }; }
+
   { const _ri = routeInner; routeInner = function (v, a, b) { if (v === 'trbox') { VIEW = 'trbox'; return view(a); } try { SND.stop(); } catch (e) {} return _ri.apply(this, arguments); }; }
   window.__tr = { setOf, bonusSec, streakBefore, view, SETS, scene };
   try { if (typeof VIEW !== 'undefined' && VIEW === 'start') start(CURSUBJ); } catch (e) {}
@@ -14554,7 +14568,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-30 (66)';
+const APPBUILD = '2026-12-31 (67)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
