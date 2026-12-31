@@ -14568,7 +14568,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-31 (67)';
+const APPBUILD = '2026-12-31 (68)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
@@ -15289,9 +15289,13 @@ stQuiz=function(u,l){
                전에는 하루 한 칸씩만 넘어가서, 앞질러 해 둔 칸이 열다섯이면 열닷새 동안
                매일 이미 끝낸 차시가 또 올라와 「완료」로만 보였어요.
                건너뛰는 칸은 전부 실제로 끝낸 칸이라, 안 한 공부가 넘어갈 일은 없어요. */
+            /* PCTODAY 2026-12-31: 오늘 내준 칸은, 방금 끝냈더라도 건너뛰지 않아요.
+               건너뛰면 끝내자마자 오늘의 학습이 다음 단계로 바뀌어서, 완료 표시가 안 붙었어요. */
+            var _ta=null; try{ _ta=(STATE.td&&STATE.td.d===dkey(new Date())&&STATE.td.a)?STATE.td.a[k]:null; }catch(e){}
             var gd=0; i=B.i;
             while(gd++<4000&&i<seq.length){
-              var c0=seq[i]; if(!prog[c0.u.id+'-'+c0.l]) break;   /* 아직 안 한 칸에서 멈춰요 */
+              var c0=seq[i]; if(_ta&&_ta.uid===c0.u.id&&String(_ta.l)===String(c0.l)) break;
+              if(!prog[c0.u.id+'-'+c0.l]) break;   /* 아직 안 한 칸에서 멈춰요 */
               i++;
             }
           }
@@ -16564,10 +16568,13 @@ stQuiz=function(u,l){
              전에는 하루에 한 칸만 넘어가서, 앞질러 해 둔 칸이 열다섯이면 열닷새 동안
              매일 이미 끝낸 차시가 또 올라와 「완료」로만 보였어요.
              건너뛰는 칸은 전부 실제로 끝낸 칸이라, 안 한 공부가 넘어갈 일은 없어요. */
+          /* PCTODAY 2026-12-31: 위와 같은 까닭으로, 오늘 내준 칸에서도 멈춰요. */
+          var _ta2=null; try{ _ta2=(STATE.td&&STATE.td.d===dkey(new Date())&&STATE.td.a)?STATE.td.a[k]:null; }catch(e){}
           var x = P.i, guard = 0;
           while (guard++ < 4000) {
             if (x >= seq.length) break;
             var c = seq[x];
+            if (_ta2 && _ta2.uid === c.u.id && String(_ta2.l) === String(c.l)) break;
             if (!prog[c.u.id + '-' + c.l]) break;    /* 아직 안 한 칸이면 여기서 멈춰요 */
             x++;
           }
