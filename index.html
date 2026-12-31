@@ -2099,19 +2099,19 @@ MA[208]={name:'비교하기',han:'8',step:'더 배우기',sub:'길이 · 무게 
   learn:'<p class="lead">한쪽 끝을 맞추고 다른 쪽 끝을 보면 어느 것이 더 긴지 알 수 있어요.</p>'+BARS([7,4,9])+'<div class="tip">가장 긴 것은 <b>다</b>, 가장 짧은 것은 <b>나</b>예요.</div>',
   vis:()=>{ const L=len3(), lg=Math.random()<.5, v=lg?Math.max(...L):Math.min(...L), k=L.indexOf(v); return CH('가장 '+(lg?'긴':'짧은')+' 것을 골라요',BARS(L),['가','나','다'].map((x,i)=>({h:x,ok:i===k})),'가장 '+(lg?'긴':'짧은')+' 것은 <b>'+'가나다'[k]+'</b>예요.'); },
   drill:()=>{ const L=len3(), lg=Math.random()<.5, v=lg?Math.max(...L):Math.min(...L), k=L.indexOf(v); return CH('가장 '+(lg?'긴':'짧은')+' 것을 골라요',BARS(L,'✏️'),['가','나','다'].map((x,i)=>({h:x,ok:i===k})),'끝을 맞추어 보면 <b>'+'가나다'[k]+'</b>가 가장 '+(lg?'길어요':'짧아요')+'.'); },
-  fact:()=>{ const a=R(3,9), b=R(10,15); return {q:'클립 '+a+'개 길이와 '+b+'개 길이 중 더 긴 것',a:b}; },
+  fact:()=>{ /* 2026-12-31: 큰 쪽이 늘 뒤에 있어 생각하지 않고도 맞혔어요. 자리를 섞고 짧은 쪽도 물어요 */ const a=R(3,14); let b=a+RP([-4,-3,-2,-1,1,2,3,4]); if(b<2) b=a+2; const lg=Math.random()<.5; return {q:'클립 '+a+'개 길이와 '+b+'개 길이 중 더 '+(lg?'긴':'짧은')+' 것',a:lg?Math.max(a,b):Math.min(a,b)}; },
   word:()=>{ const N=shuffle(['민수','지아','현우']), L=len3(), k=L.indexOf(Math.max(...L)); return WCH('✏️ '+N[0]+'의 연필은 클립 '+L[0]+'개, '+N[1]+'의 연필은 클립 '+L[1]+'개, '+N[2]+'의 연필은 클립 '+L[2]+'개 길이입니다. 연필이 가장 긴 사람은 누구인가요?',N.map((x,i)=>({h:x,ok:i===k})),'클립 수가 가장 많은 <b>'+N[k]+'</b>의 연필이 가장 길어요.'); }},
  {id:'m8-wt',title:'무게 비교',ko:'더 무겁다, 더 가볍다',kshow:'🐘 > 🐁',seals:['⚖️','무','가','🐘','🪶','★'],
   learn:'<p class="lead">손으로 들어 보거나 시소에 올려 보면 무게를 비교할 수 있어요. 시소는 <b>무거운 쪽이 아래로</b> 내려가요.</p><div class="mexpr">🐘 &gt; 🐕 &gt; 🐁</div>',
   vis:()=>{ const t=w3(), hv=Math.random()<.5, v=t.map(x=>WORDER[x[0]]), k=v.indexOf(hv?Math.max(...v):Math.min(...v)); return CH('가장 '+(hv?'무거운':'가벼운')+' 것을 골라요','',t.map((x,i)=>({h:x[0]+' '+x[1],ok:i===k})),'가장 '+(hv?'무거운':'가벼운')+' 것은 <b>'+t[k][1]+'</b>'+JO(t[k][1],'이에요','예요')+'.'); },
   drill:()=>{ const t=w3().slice(0,2), d=WORDER[t[0][0]]>WORDER[t[1][0]]?0:1, hv=Math.random()<.5, k=hv?d:1-d; return CH('시소에 '+t[0][1]+JO(t[0][1],'과','와')+' '+t[1][1]+JO(t[1][1],'을','를')+' 올렸어요. '+(hv?'아래로 내려가는':'위로 올라가는')+' 쪽은?','<div class="emrow" style="font-size:44px">'+t[0][0]+' ⚖️ '+t[1][0]+'</div>',[{h:t[0][0]+' '+t[0][1],ok:k===0},{h:t[1][0]+' '+t[1][1],ok:k===1},{h:'똑같아요',ok:false}],'더 무거운 '+t[d][1]+' 쪽이 내려가요.'); },
-  fact:()=>{ const a=R(2,6), b=a+R(1,4); return {q:'구슬 '+a+'개와 구슬 '+b+'개 중 더 무거운 쪽',a:b}; },
+  fact:()=>{ /* 2026-12-31: 무거운 쪽이 늘 뒤에 있었어요 */ const a=R(2,12); let b=a+RP([-3,-2,-1,1,2,3]); if(b<1) b=a+2; const hv=Math.random()<.5; return {q:'구슬 '+a+'개와 구슬 '+b+'개 중 더 '+(hv?'무거운':'가벼운')+' 쪽',a:hv?Math.max(a,b):Math.min(a,b)}; },
   word:()=>{ const a=R(3,8), b=a+R(1,4); return WORD('🍎 사과 바구니를 저울에 달았더니 추 '+b+'개, 🍊 귤 바구니는 추 '+a+'개와 무게가 같았습니다. 사과 바구니는 귤 바구니보다 추 몇 개만큼 더 무거운가요?',b+' − '+a,b-a,'개'); }},
  {id:'m8-area',title:'넓이와 담는 양',ko:'더 넓다, 더 많이 담긴다',kshow:'▦ > ▤',seals:['▦','🥛','넓','많','컵','★'],
   learn:'<p class="lead">칸 수를 세면 어느 쪽이 더 넓은지 알 수 있어요. 컵으로 몇 번 부을 수 있는지 세면 어느 그릇에 더 많이 담기는지 알 수 있어요.</p>',
   vis:()=>{ const s=shuffle([4,5,6,7,8,9,10,12]).slice(0,3), k=s.indexOf(Math.max(...s)); return CH('가장 넓은 것을 골라요 (칸이 같은 크기예요)','<div style="text-align:center">'+s.map((n,i)=>'<b>'+'가나다'[i]+'</b>'+GRID(n,['#F2A65A','#6CC3B6','#9C8BE0'][i])).join('')+'</div>',['가','나','다'].map((x,i)=>({h:x,ok:i===k})),'칸이 가장 많은 <b>'+'가나다'[k]+'</b>가 가장 넓어요.'); },
   drill:()=>{ const a=R(3,9), b=R(3,9)===a?a+2:R(3,9), c=[a,b===a?a+1:b]; return KP('물을 가 그릇은 컵으로 '+c[0]+'번, 나 그릇은 '+c[1]+'번 부었더니 가득 찼어요. 더 많이 담기는 그릇은 몇 번 더 부었나요?','<div class="emrow" style="font-size:36px">🥣 🫖 🥛</div>',Math.abs(c[0]-c[1]),Math.max(...c)+' − '+Math.min(...c)+' = <b>'+Math.abs(c[0]-c[1])+'</b>'); },
-  fact:()=>{ const a=R(4,8), b=a+R(1,4); return {q:'컵 '+a+'번과 컵 '+b+'번 중 더 많이 담기는 쪽',a:b}; },
+  fact:()=>{ /* 2026-12-31: 많은 쪽이 늘 뒤에 있었어요 */ const a=R(3,12); let b=a+RP([-3,-2,-1,1,2,3]); if(b<1) b=a+2; const mo=Math.random()<.5; return {q:'컵 '+a+'번과 컵 '+b+'번 중 더 '+(mo?'많이':'적게')+' 담기는 쪽',a:mo?Math.max(a,b):Math.min(a,b)}; },
   word:()=>{ const a=R(4,9), b=R(4,9); const x=a===b?a+1:b; return WORD('🧃 주스병은 컵으로 '+a+'번, 우유병은 컵으로 '+x+'번 따를 수 있습니다. 두 병에 담긴 것을 모두 따르면 컵 몇 번인가요?',a+' + '+x,a+x,'번'); }}
 ]};
 MA[209]={name:'짝수와 홀수',han:'9',step:'더 배우기',sub:'둘씩 짝 짓기, 짝수와 홀수의 규칙',color:'#2C6E8C',units:[
@@ -14591,7 +14591,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2026-12-31 (73)';
+const APPBUILD = '2026-12-31 (74)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
