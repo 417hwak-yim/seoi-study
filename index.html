@@ -9817,7 +9817,7 @@ window.__FEBBG='<defs> <linearGradient id="feb_bmat" x1="0" y1="0" x2="0" y2="1"
       xm: { sp: .28, n: [76, 76, 76, _, 76, 76, 76, _, 76, 79, 72, 74, 76, _, _, _, 77, 77, 77, 77, 77, 76, 76, 76, 76, 74, 74, 76, 74, _, 79, _, 76, 76, 76, _, 76, 76, 76, _, 76, 79, 72, 74, 76, _, _, _, 77, 77, 77, 77, 77, 76, 76, 76, 79, 79, 77, 74, 72, _, _, _], v: .08, d: 1.1,
         x: (i, t) => { const b = XMB[Math.floor(i / 4) % 16], k = i % 4, r = XMR[b]; if (k === 0) pluck(r, t, .12, .6); if (k === 2) pluck(r + 7, t, .1, .6); if (k % 2) { XMC[b].forEach(m => pluck(m, t, .025, .35)); jingle(t + .14, .025); } jingle(t, k % 2 ? .03 : .05); } },
       /* 1월: 올드 랭 사인. 오르골이 가락을 켜고, 긴 음엔 한 옥타브 위 반짝임과 낮은 울림 */
-      wv: { sp: .10, w: 'box', n: WVN, v: .072, d: .9,
+      wv: { sp: .20, w: 'box', n: WVN, v: .072, d: .9,
         x: (i, t) => { const m = WVN[i]; if (!m) return;
           let L = 1; while (L < 10 && !WVN[(i + L) % WVN.length]) L++;
           if (L >= 4) { pluck(m - 12, t, .040, Math.min(1.1, .10 * L));
@@ -14636,7 +14636,7 @@ window.__tease=function(){
    · 기록 저장: 진짜로 한 줄 써 보고 되는지 (안 되면 그게 '읽음이 안 남는' 까닭이에요)
    · 오늘 읽을거리: 세 가지가 각각 읽음으로 남아 있는지
    첫 화면 맨 아래 작은 글씨를 누르면 열려요. 아이 공부를 가리지 않아요. */
-const APPBUILD = '2027-01-02 (81)';
+const APPBUILD = '2027-01-02 (82)';
 (function () {
   var css = document.createElement('style');
   css.textContent = '.appchk{display:block;width:100%;margin:14px 0 4px;padding:8px;border:0;background:none;'
